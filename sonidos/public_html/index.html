@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonidos | ZERO Solutions</title>
+<meta name="description" content="Soundboard de ZERO Solutions.">
+<style>
+  :root { --blue: #2563EB; --fg: #0F172A; --muted: #64748B; --line: #E2E8F0; --bg: #FFFFFF; --soft: #F8FAFC; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  h1 span { color: var(--blue); }
+  p.lead { margin: 8px 0 32px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px 12px;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 14px; transition: border-color .15s; }
+  .card:hover { border-color: var(--blue); }
+  .card iframe { display: block; width: 110px; height: 200px; border: 0; }
+  .card h2 { margin: 0; font-size: 14px; font-weight: 600; text-align: center; }
+  footer { margin-top: 40px; font-size: 12px; color: var(--muted); }
+  footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sonidos <span>ZERO</span></h1>
+  <p class="lead">Toca un botón para reproducir el sonido.</p>
+
+  <div class="grid">
+    <div class="card">
+      <iframe src="https://www.myinstants.com/instant/magic-reveal-2-33545/embed/" scrolling="no" loading="lazy" title="Revelación mágica"></iframe>
+      <h2>Revelación mágica</h2>
+    </div>
+    <div class="card">
+      <iframe src="https://www.myinstants.com/instant/dooropen-75160/embed/" scrolling="no" loading="lazy" title="Puerta"></iframe>
+      <h2>Puerta</h2>
+    </div>
+    <div class="card">
+      <iframe src="https://www.myinstants.com/instant/heart-2-79947/embed/" scrolling="no" loading="lazy" title="Corazón"></iframe>
+      <h2>Corazón</h2>
+    </div>
+    <div class="card">
+      <iframe src="https://www.myinstants.com/instant/coins-40432/embed/" scrolling="no" loading="lazy" title="Monedas"></iframe>
+      <h2>Monedas</h2>
+    </div>
+    <div class="card">
+      <iframe src="https://www.myinstants.com/instant/people-talking-sound-61739/embed/" scrolling="no" loading="lazy" title="Gente conversando"></iframe>
+      <h2>Gente conversando</h2>
+    </div>
+    <div class="card">
+      <iframe src="https://www.myinstants.com/instant/tick-tack-10s-fx-20269/embed/" scrolling="no" loading="lazy" title="Tic tac 10 s"></iframe>
+      <h2>Tic tac 10 s</h2>
+    </div>
+  </div>
+
+  <footer>Sonidos de <a href="https://www.myinstants.com" target="_blank" rel="noopener">Myinstants</a>.</footer>
+</main>
+</body>
+</html>
