@@ -189,6 +189,7 @@ try {
     }
 
     // ---------- Pages ----------
+    csrf_token(); // the cookie must be set before any output
     if (preg_match('#^/o/([a-z0-9]{24})$#', $path, $m)) {
         $overlayKey = $m[1];
         $owner = user_by_key('overlay_key', $overlayKey);
