@@ -45,13 +45,24 @@ page_head('Panel · SubasTok', 'panel-page');
         <button class="btn btn-chip" data-add="300">+5 min</button>
       </div>
 
+      <div class="time-adjust snipe-row">
+        <span class="lbl"><?= icon('shield', 16) ?> Antisnipe</span>
+        <button class="btn btn-chip" data-snipe="0">Apagado</button>
+        <button class="btn btn-chip" data-snipe="5">5 s</button>
+        <button class="btn btn-chip" data-snipe="10">10 s</button>
+        <button class="btn btn-chip" data-snipe="15">15 s</button>
+        <button class="btn btn-chip" data-snipe="30">30 s</button>
+        <button class="btn btn-chip" data-snipe="60">1 min</button>
+        <span class="snipe-custom"><input id="snipe-custom" type="number" min="0" max="300" step="1" aria-label="Segundos de antisnipe"><span class="muted">s</span></span>
+      </div>
+
       <details class="rules" id="rules">
         <summary><?= icon('settings', 16) ?> Reglas de la ronda</summary>
         <form id="rules-form" class="rules-grid">
           <label>Duración (segundos)<input type="number" name="duration" min="5" max="86400" step="1"><small id="duration-hint">Se puede cambiar antes de iniciar.</small></label>
           <label>Puja mínima (monedas)<input type="number" name="min_bid" min="0" max="10000000" step="1"><small>Quien no la alcance no puede ganar.</small></label>
-          <label>Tiempo extra (segundos)<input type="number" name="snipe_window" min="0" max="120" step="1"><small>Si alguien regala en los últimos segundos, el reloj vuelve a este tiempo. 0 lo desactiva.</small></label>
-          <label>Máximo de extensiones<input type="number" name="snipe_max" min="0" max="20" step="1"><small>Cuántas veces puede extenderse por ronda.</small></label>
+          <label>Tiempo antisnipe (segundos)<input type="number" name="snipe_window" min="0" max="300" step="1"><small>Si alguien regala cuando quedan menos de estos segundos, el reloj vuelve a este tiempo. 0 lo desactiva.</small></label>
+          <label>Máximo de extensiones antisnipe<input type="number" name="snipe_max" min="0" max="50" step="1"><small>Cuántas veces puede extenderse por ronda.</small></label>
           <label class="check"><input type="checkbox" name="tie_overtime"> Desempate: si hay empate al final, se agregan 30 s (hasta 5 veces)</label>
           <div class="rules-actions"><button class="btn btn-primary" type="submit"><?= icon('check', 16) ?> Guardar reglas</button></div>
         </form>

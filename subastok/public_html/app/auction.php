@@ -336,10 +336,10 @@ function run_command(int $userId, string $cmd, array $in): array
                     $a['min_bid'] = max(0, min(10000000, (int) $in['min_bid']));
                 }
                 if (isset($in['snipe_window'])) {
-                    $a['snipe_window'] = max(0, min(120, (int) $in['snipe_window']));
+                    $a['snipe_window'] = max(0, min(300, (int) $in['snipe_window']));
                 }
                 if (isset($in['snipe_max'])) {
-                    $a['snipe_max'] = max(0, min(20, (int) $in['snipe_max']));
+                    $a['snipe_max'] = max(0, min(50, (int) $in['snipe_max']));
                 }
                 if (isset($in['tie_overtime'])) {
                     $a['tie_overtime'] = $in['tie_overtime'] ? 1 : 0;

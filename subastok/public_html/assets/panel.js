@@ -126,6 +126,11 @@
     form.duration.disabled = s.status !== 'idle';
     $('duration-hint').textContent = s.status === 'idle' ? 'Se puede cambiar antes de iniciar.' : 'Para cambiar el tiempo ahora usa los botones de Tiempo.';
 
+    document.querySelectorAll('[data-snipe]').forEach(function (b) {
+      b.classList.toggle('active', Number(b.dataset.snipe) === s.snipe_window);
+    });
+    if (document.activeElement !== $('snipe-custom')) $('snipe-custom').value = s.snipe_window;
+
     // Board
     var board = $('board');
     var editing = board.querySelector('input:focus');
@@ -167,7 +172,7 @@
     } else if (s.closing || (s.status === 'running' && ms <= 0)) {
       note = 'Contando los últimos regalos…';
     } else if (s.status === 'running' && s.snipe_window > 0) {
-      note = 'Tiempo extra de ' + s.snipe_window + ' s si regalan al final · quedan ' + s.snipe_left;
+      note = s.snipe_left > 0 ? 'Antisnipe: un regalo en los últimos ' + s.snipe_window + ' s reinicia el reloj a ' + s.snipe_window + ' s · quedan ' + s.snipe_left : 'Antisnipe agotado en esta ronda';
     } else if (s.status === 'idle') {
       note = 'Lista para iniciar';
     }
@@ -223,6 +228,18 @@
   document.querySelectorAll('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () { cmd('add_time', { seconds: Number(b.dataset.add) }); });
   });
+
+  function setSnipe(sec) {
+    sec = Math.max(0, Math.min(300, Math.floor(Number(sec) || 0)));
+    cmd('settings', { snipe_window: sec }).then(function (ok) {
+      if (ok) toast(sec ? 'Antisnipe: ' + sec + ' s' : 'Antisnipe apagado');
+    });
+  }
+  document.querySelectorAll('[data-snipe]').forEach(function (b) {
+    b.addEventListener('click', function () { setSnipe(b.dataset.snipe); });
+  });
+  $('snipe-custom').addEventListener('change', function () { setSnipe(this.value); });
+  $('snipe-custom').addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); });
 
   var titleTimer;
   $('title').addEventListener('input', function () {

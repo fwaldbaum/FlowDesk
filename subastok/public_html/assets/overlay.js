@@ -57,7 +57,7 @@
 
     var foot = [];
     if (s.min_bid > 0) foot.push('Puja mínima ' + fmtN.format(s.min_bid) + ' monedas');
-    if (s.status === 'running' && s.snipe_window > 0 && s.snipe_left > 0) foot.push('Regalos al final suman ' + s.snipe_window + ' s');
+    if (s.status === 'running' && s.snipe_window > 0 && s.snipe_left > 0) foot.push('Antisnipe ' + s.snipe_window + ' s');
     if (!foot.length) foot.push('Cada regalo suma a tu puja');
     $('ov-foot').textContent = foot.join(' · ');
 

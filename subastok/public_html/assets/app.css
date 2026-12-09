@@ -157,6 +157,10 @@ details[open] > summary.card-head { margin-bottom: 14px; }
 .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
 .controls .btn-primary { min-width: 150px; }
 .time-adjust { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.snipe-row { margin-top: 12px; padding-top: 12px; }
+.btn-chip.active { background: rgba(37, 244, 238, .12); border-color: var(--cyan); color: var(--cyan); }
+.snipe-custom { display: inline-flex; align-items: center; gap: 6px; }
+.snipe-custom input { width: 76px; height: 34px; }
 .lbl { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; margin-right: 4px; }
 .rules { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
 .rules > summary { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; font-size: 14px; }
@@ -217,7 +221,11 @@ body.offline .topbar.app::after { content: 'Sin conexión. Reintentando…'; pos
   .rules-grid { grid-template-columns: 1fr; }
   .controls .btn { flex: 1 1 100%; }
   .add-form { grid-template-columns: 1fr 110px; }
-  .add-form .lbl { grid-column: 1 / -1; }
+  .add-form .snipe-row { margin-top: 12px; padding-top: 12px; }
+.btn-chip.active { background: rgba(37, 244, 238, .12); border-color: var(--cyan); color: var(--cyan); }
+.snipe-custom { display: inline-flex; align-items: center; gap: 6px; }
+.snipe-custom input { width: 76px; height: 34px; }
+.lbl { grid-column: 1 / -1; }
   .add-form .btn { grid-column: 1 / -1; }
   .bid { grid-template-columns: 20px 32px minmax(0, 1fr) auto auto; gap: 8px; padding: 8px; }
   .bid .icon-btn { width: 28px; height: 28px; }
