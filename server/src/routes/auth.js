@@ -9,6 +9,7 @@ import {
   SESSION_COOKIE, SESSION_TTL_MS, applyZeroPlan, verifyPassword, verifyZeroTicket,
 } from '../services/auth.js';
 import { planLimits, planRequired, usage } from '../services/plans.js';
+import { takeStoreReturn } from './store.js';
 import { emailEnabled, resetPasswordMessage, sendEmail, verifyEmailMessage, welcomeMessage } from '../services/email.js';
 import {
   emailOnlySchema, loginSchema, memberSchema, passwordChangeSchema, passwordResetSchema, registerSchema,
@@ -179,7 +180,8 @@ authRouter.get('/auth/zero', async (req, res) => {
 
   const { token } = await createSession(userId);
   setSessionCookie(req, res, token);
-  res.redirect(302, '/app');
+  // Owners who came from an online store to connect it go back to that approval page.
+  res.redirect(302, takeStoreReturn(req, res) ?? '/app');
 });
 
 authRouter.post('/auth/login', async (req, res) => {

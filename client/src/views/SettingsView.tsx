@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { Check, ExternalLink, KeyRound, Lock, Sparkles, MessageCircle, RefreshCw, Send, Trash2, UserPlus } from 'lucide-react';
+import { Check, ExternalLink, KeyRound, Lock, Sparkles, MessageCircle, RefreshCw, Send, ShoppingBag, Trash2, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { Header } from '../components/Header';
 import { LeadCaptureForm } from '../components/LeadCaptureForm';
@@ -11,7 +11,7 @@ import { STATUSES } from '../lib/constants';
 import { PLAN_NAMES } from '../lib/plans';
 import { formatDate, formatDateTime, timeAgo } from '../lib/format';
 import { fillTemplate, TEMPLATE_VARIABLES } from '../lib/contact';
-import type { FormSettings, User, WebhookEvent } from '../lib/types';
+import type { FormSettings, StoreConnection, User, WebhookEvent } from '../lib/types';
 import { useStore } from '../store/AppStore';
 import { CodeBlock, CopyButton } from '../components/copy';
 import { publicUrl } from '../lib/base';
@@ -117,6 +117,7 @@ export function SettingsView() {
         <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6 md:px-6">
           <PlanSection />
           <FormSection />
+          <StoresSection />
           <WhatsAppSection />
 
           <Section
@@ -483,6 +484,68 @@ function PlanSection() {
           ? 'Los planes se pagan y renuevan desde tu cuenta ZERO en zerosolutions.cl, con el mismo correo que usas aquí.'
           : 'Con Pro o Max sumas usuarios, leads ilimitados e integraciones. Se contratan desde tu cuenta ZERO (mismo correo), con pago mensual o anual a través de Mercado Pago.'}
       </p>
+    </Section>
+  );
+}
+
+/** Online stores built with ZERO that send each purchase as a lead (they connect from their own panel). */
+function StoresSection() {
+  const { user } = useAuth();
+  const { toast } = useStore();
+  const [stores, setStores] = useState<StoreConnection[] | null>(null);
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  const isOwner = user?.role === 'owner';
+
+  useEffect(() => {
+    api.storeConnections().then(setStores).catch(() => setStores([]));
+  }, []);
+
+  const disconnect = async (id: number) => {
+    try {
+      await api.disconnectStore(id);
+      setStores((list) => list?.filter((s) => s.id !== id) ?? null);
+      setConfirmId(null);
+      toast({ tone: 'success', title: 'Tienda desconectada', description: 'Las ventas que ya llegaron se quedan en tu pipeline.' });
+    } catch (err) {
+      toast({ tone: 'error', title: 'No se pudo desconectar', description: (err as Error).message });
+    }
+  };
+
+  return (
+    <Section
+      title="Tiendas conectadas"
+      description="Cada compra en tu tienda online hecha con ZERO llega como un lead, con lo que compró y el total."
+    >
+      {stores === null ? (
+        <p className="text-xs text-muted">Cargando…</p>
+      ) : stores.length === 0 ? (
+        <p className="flex items-start gap-2 text-[13px] text-muted">
+          <ShoppingBag size={15} className="mt-0.5 shrink-0" />
+          Todavía no hay tiendas conectadas. Conéctala desde el panel de tu tienda (Apps de ZERO, FlowDesk) y apruébala aquí con tu cuenta.
+        </p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {stores.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-[13px] font-medium"><ShoppingBag size={14} className="text-accent" /> {s.name}</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {s.origin} · {s.sales} {s.sales === 1 ? 'venta' : 'ventas'} · conectada {timeAgo(s.created_at)}
+                  {s.last_used_at ? ` · último envío ${timeAgo(s.last_used_at)}` : ''}
+                </p>
+              </div>
+              {isOwner && (confirmId === s.id ? (
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="danger" onClick={() => disconnect(s.id)}>Sí, desconectar</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)}>Cancelar</Button>
+                </div>
+              ) : (
+                <Button size="sm" variant="ghost" onClick={() => setConfirmId(s.id)}>Desconectar</Button>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }

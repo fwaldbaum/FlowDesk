@@ -11,6 +11,7 @@ import { authRouter, usersRouter } from './routes/auth.js';
 import { eventsRouter } from './routes/events.js';
 import { leadsRouter } from './routes/leads.js';
 import { publicWebhooksRouter, webhooksRouter } from './routes/webhooks.js';
+import { storePublicRouter, storeRouter } from './routes/store.js';
 import { publicFormsRouter, workspaceRouter } from './routes/workspace.js';
 import { zeroRouter } from './routes/zero.js';
 import { zeroSecret } from './services/auth.js';
@@ -76,6 +77,7 @@ app.use('/api', authRouter);
 app.use('/api', publicWebhooksRouter);
 app.use('/api', publicFormsRouter);
 app.use('/api', zeroRouter);
+app.use('/api', storePublicRouter);
 // Everything below requires a signed-in user.
 app.use('/api', requireAuth);
 app.use('/api', leadsRouter);
@@ -84,6 +86,7 @@ app.use('/api', usersRouter);
 app.use('/api', eventsRouter);
 app.use('/api', adminRouter);
 app.use('/api', workspaceRouter);
+app.use('/api', storeRouter);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 
 // On a long-lived server the API also serves the built SPA (on Vercel the client service does).

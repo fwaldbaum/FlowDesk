@@ -56,7 +56,13 @@ cloud de Claude).
   responder).
 - `routes/`: `auth.js` (registro, login, verificación, olvido/restablecer, encuesta, video de bienvenida, equipo), `leads.js` (+ `/today`,
   `/leads/import`, `/leads/:id/contact`), `webhooks.js`, `workspace.js` (ajustes y formulario público `/api/forms/:key`),
-  `admin.js` (panel de plataforma con auditoría), `events.js`, `zero.js` (planes pagados en ZERO, público y firmado).
+  `admin.js` (panel de plataforma con auditoría), `events.js`, `zero.js` (planes pagados en ZERO, público y firmado). `store.js`: **tiendas online hechas con ZERO** (v8). Se conectan con
+  aprobación del dueño en `GET/POST /api/tienda/conectar` (página HTML del servidor; `volver` sin esquema por el firewall de
+  zerosolutions.cl; sin sesión guarda la cookie `fd_return` y `/api/auth/zero` vuelve ahí), código de un solo uso +
+  verificador tipo PKCE en `POST /api/tienda/v1/canje` → clave `fk_…` (solo su SHA-256 en `store_connections`). Con la
+  cabecera `X-Flowdesk-Key`: `GET /v1/negocio`, `POST /v1/ventas` (cada compra = un lead en Ganado, idempotente por
+  `leads.external_ref`; se acepta en todos los planes, como el formulario), `POST /v1/ventas/estado`, `POST /v1/desconectar`.
+  Configuración → «Tiendas conectadas» lista y desconecta (`/api/tienda/conexiones`).
 - `validation.js`: todos los esquemas Zod, con mensajes en español.
 
 ### Cliente (`client/src`)

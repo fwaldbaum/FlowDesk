@@ -1,7 +1,7 @@
 import { BASE } from './base';
 import type {
   AdminAction, AdminStats, AdminUser, ContactChannel, FormSettings, ImportResult, Lead, LeadInput, Note,
-  RegisterInput, Status, SurveyInput, TodayData, User, WebhookEvent, Workspace,
+  RegisterInput, Status, StoreConnection, SurveyInput, TodayData, User, WebhookEvent, Workspace,
 } from './types';
 
 export class ApiError extends Error {
@@ -92,6 +92,8 @@ export const api = {
   webhookEvents: () => request<WebhookEvent[]>('/webhooks/events'),
   webhookConfig: () => request<{ key: string }>('/webhooks/config'),
   rotateWebhookKey: () => request<{ key: string }>('/webhooks/rotate', { method: 'POST' }),
+  storeConnections: () => request<StoreConnection[]>('/tienda/conexiones'),
+  disconnectStore: (id: number) => request<void>(`/tienda/conexiones/${id}`, { method: 'DELETE' }),
   sendTestWebhook: () => request<{ ok: boolean; lead: Lead }>('/webhooks/test', { method: 'POST' }),
 
   admin: {

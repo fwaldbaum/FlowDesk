@@ -35,8 +35,9 @@ const ORIGIN_NOTES = {
   manual: 'Lead creado manualmente',
   webhook: 'Lead recibido vía webhook',
   form: 'Lead recibido desde el formulario web',
+  store: 'Venta recibida desde la tienda online',
 };
-const ORIGIN_SOURCES = { webhook: 'Webhook', form: 'Formulario web' };
+const ORIGIN_SOURCES = { webhook: 'Webhook', form: 'Formulario web', store: 'Tienda online' };
 
 /**
  * Create a lead at the top of its column. Shared by the UI form and the webhook so
@@ -51,8 +52,8 @@ export async function createLead(ws, input, { origin = 'manual' } = {}) {
     );
     const position = min === null ? 0 : min - 1;
     const { rows: [row] } = await db.query(
-      `INSERT INTO leads (workspace_id, name, email, phone, company, source, value, status, position)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      `INSERT INTO leads (workspace_id, name, email, phone, company, source, value, status, position, external_ref)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
       [
         ws,
         input.name,
@@ -63,6 +64,7 @@ export async function createLead(ws, input, { origin = 'manual' } = {}) {
         input.value ?? 0,
         status,
         position,
+        input.external_ref ?? null,
       ],
     );
     const created = [

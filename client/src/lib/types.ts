@@ -185,3 +185,14 @@ export interface ImportResult {
   skipped: number;
   invalid: { row: number; message: string }[];
 }
+
+/** An online store built with ZERO that sends its sales (Settings → Tiendas conectadas). */
+export interface StoreConnection {
+  id: number;
+  name: string;
+  origin: string;
+  key_hint: string;
+  created_at: string;
+  last_used_at: string | null;
+  sales: number;
+}

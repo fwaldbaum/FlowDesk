@@ -206,4 +206,36 @@ DO $$ BEGIN
   ALTER TABLE workspaces ADD CONSTRAINT workspaces_plan_check CHECK (plan IN ('free', 'pro', 'max'));
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
+
+-- ---- v8: online stores built with ZERO send their sales -------------------------
+
+-- A store connects with the owner's approval (one-time code + PKCE-style secret) and gets an API key;
+-- only its SHA-256 is stored. Each sale becomes a lead carrying the store's order id.
+CREATE TABLE IF NOT EXISTS store_connections (
+  id            SERIAL      PRIMARY KEY,
+  workspace_id  INTEGER     NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  name          TEXT        NOT NULL,
+  origin        TEXT        NOT NULL DEFAULT '',
+  key_hash      TEXT        NOT NULL UNIQUE,
+  key_hint      TEXT        NOT NULL DEFAULT '',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_used_at  TIMESTAMPTZ,
+  revoked_at    TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS store_connections_ws_idx ON store_connections (workspace_id);
+
+CREATE TABLE IF NOT EXISTS store_codes (
+  id            SERIAL      PRIMARY KEY,
+  code_hash     TEXT        NOT NULL UNIQUE,
+  workspace_id  INTEGER     NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  name          TEXT        NOT NULL,
+  origin        TEXT        NOT NULL DEFAULT '',
+  challenge     TEXT        NOT NULL,
+  expires_at    TIMESTAMPTZ NOT NULL,
+  used_at       TIMESTAMPTZ
+);
+
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS external_ref TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS leads_external_ref_idx ON leads (workspace_id, external_ref)
+  WHERE external_ref IS NOT NULL;
 `;
