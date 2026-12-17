@@ -94,7 +94,10 @@ const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
  * Tables + inline styles only (Gmail/Outlook); icons are PNGs served from the app.
  */
 function layout({ preheader, icon, heading, body, media, pill, cta, link, footnote }) {
-  const base = new URL(link).origin;
+  // Images live next to the app: drop the link's last segment (/app, /verificar…) but keep any
+  // path the app is served under, e.g. https://zerosolutions.cl/flowdesk.
+  const url = new URL(link);
+  const base = url.origin + url.pathname.replace(/\/[^/]*$/, '');
   return `<!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

@@ -7,6 +7,7 @@ import { Header } from '../../components/Header';
 import { ease } from '../../components/motion';
 import { ProTag, UpgradeNote, usePlan } from '../../components/plan';
 import { IconButton } from '../../components/ui';
+import { GUIDE_LOGOS } from './logos';
 import { api } from '../../lib/api';
 import { formatDateTime, timeAgo } from '../../lib/format';
 import type { WebhookEvent } from '../../lib/types';
@@ -53,6 +54,8 @@ function useWebhookEvents() {
 
 function GuideIcon({ guide, size = 'md' }: { guide: Guide; size?: 'md' | 'lg' }) {
   const Icon = guide.icon;
+  const logo = GUIDE_LOGOS[guide.id];
+  const px = size === 'lg' ? 22 : 17;
   return (
     <span
       className={clsx(
@@ -61,7 +64,13 @@ function GuideIcon({ guide, size = 'md' }: { guide: Guide; size?: 'md' | 'lg' })
       )}
       style={{ backgroundColor: `${guide.color}1A`, borderColor: `${guide.color}40`, color: guide.color }}
     >
-      <Icon size={size === 'lg' ? 22 : 17} strokeWidth={1.75} />
+      {logo ? (
+        <svg viewBox="0 0 24 24" width={px} height={px} fill="currentColor" aria-hidden="true">
+          <path d={logo} />
+        </svg>
+      ) : (
+        <Icon size={px} strokeWidth={1.75} />
+      )}
     </span>
   );
 }
