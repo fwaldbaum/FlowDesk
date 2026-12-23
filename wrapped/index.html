@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Tu TikTok Wrapped</title>
+<title>My Scroll Wrapped: tu año en TikTok</title>
 <meta name="claude:search" content="Resumen anual de TikTok estilo wrapped. La persona sube el archivo JSON o ZIP de sus datos de TikTok y ve historias animadas a pantalla completa con videos vistos, minutos de scroll, maratón récord, hora peak, likes y su tipo de usuario. Tiene escenas 3D, como una torre Eiffel que sube con los kilómetros del pulgar, y cuentas con código por correo. Recap, year in review.">
-<meta name="description" content="Sube tus datos de TikTok y mira tu año en historias animadas. Todo se calcula en tu navegador.">
+<meta name="description" content="Sube tus datos de TikTok y mira tu año en historias animadas en 3D. Tu archivo se lee en tu navegador.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0912">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,49 +13,130 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="bar" id="bar">
+  <a class="brand" href="#hero">My Scroll Wrapped</a>
+  <nav aria-label="Secciones"><a href="#tour">Qué verás</a><a href="#tipo">Tu tipo</a><a href="#como">Pedir mis datos</a><a href="#dudas">Dudas</a></nav>
+  <p class="meter" title="Lo que has scrolleado en esta página"><span class="sr">Has scrolleado</span> <b id="meter">0 cm</b></p>
+  <button class="ghost" id="enter" type="button" hidden>Entrar</button>
+  <button class="ghost" id="account" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="account-name"></span></button>
+</header>
 <main id="home">
   <section class="hero" id="hero">
     <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="bar"><strong>My Scroll Wrapped</strong>
-      <button class="ghost" id="enter" type="button" hidden>Entrar o crear cuenta</button>
-      <button class="ghost" id="account" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="account-name"></span></button>
-    </div>
     <div class="hero-in">
       <div class="pitch">
-        <h1><span>Tu año en TikTok,</span> <b id="hero-year">2026</b> <span class="w">wrapped.</span></h1>
-        <label class="drop" id="drop" for="file">
-          <input type="file" id="file" accept=".json,.zip,application/json,application/zip">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-          <strong id="drop-title">Sube tus datos de TikTok</strong>
-          <span id="drop-hint">El .zip o el .json, tal como lo descargaste</span>
-        </label>
+        <h1><span class="verb">Scrolleaste</span> <span class="year" id="hero-year"></span> <span class="after">Ahora míralo completo.</span></h1>
+        <p class="lead">Tus datos de TikTok, convertidos en historias animadas: cuántos videos viste, hasta qué hora te quedaste y cuántas torres Eiffel subió tu pulgar.</p>
+        <div class="drop" id="drop">
+          <div class="gate" id="drop-locked">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <div><strong>Crea tu cuenta para subir tus datos</strong><span>Con tu correo y un código de 6 números. Sin contraseña.</span></div>
+            <button class="go" id="drop-enter" type="button">Crear cuenta o entrar</button>
+          </div>
+          <label class="gate open" id="drop-open" for="file" hidden>
+            <input type="file" id="file" multiple accept=".json,.zip,application/json,application/zip">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <div><strong id="drop-title">Arrastra aquí o sube tus archivos</strong><span>El .zip o los .json, tal como los descargaste de TikTok</span></div>
+            <span class="go" aria-hidden="true">Elegir archivos</span>
+          </label>
+        </div>
         <p class="error" id="error" role="alert" hidden></p>
         <div class="row saved" id="saved" hidden></div>
         <div class="row">
           <button class="ghost" id="demo" type="button">Ver un ejemplo</button>
-          <a class="ghost" href="#como">Cómo pedir mis datos</a>
+          <a class="ghost" href="#como">Aún no tengo mis datos</a>
         </div>
-        <p class="safe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Tu archivo se lee aquí, en tu navegador. En tu cuenta guardamos solo las cifras: nunca el archivo, tus chats ni tus búsquedas.</span></p>
       </div>
-      <figure class="fan" id="fan"><canvas id="three" aria-hidden="true"></canvas><canvas class="card"></canvas><canvas class="card"></canvas><canvas class="card"></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
+      <figure class="fan" id="fan"><canvas id="three" aria-hidden="true"></canvas><canvas class="card left"></canvas><canvas class="card right"></canvas><canvas class="card front"></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div class="split">
+      <h2>Cada historia sale lista para publicar</h2>
+      <div><p>Toca Compartir en la que quieras y se guarda como imagen vertical, a la medida de tus historias.</p>
+      <button class="ghost" id="demo-2" type="button">Ver las historias de ejemplo</button></div>
+    </div>
+    <div class="strip" id="strip" tabindex="0" role="region" aria-label="Imágenes de ejemplo"></div>
+  </section>
+
+  <section class="tour" id="tour">
+    <div class="tour-stage" id="tour-stage" aria-hidden="true"></div>
+    <article class="beat mid" data-scene="videos" data-bg="#101012"><div>
+      <h2>Cada video que viste, contado</h2>
+      <p>Cuántos fueron, cuántos por día y cuántos minutos se fueron entre uno y otro.</p></div></article>
+    <article class="beat climb" data-scene="tower" data-bg="#150d2b"><div>
+      <h2>Tu pulgar también hace cumbre</h2>
+      <p>Cada video son 9 centímetros de scroll. Los apilamos y medimos en torres Eiffel hasta dónde llegaste.</p>
+      <p class="floor" aria-hidden="true"><b id="tour-km">0,0 km</b><span id="tour-floor"></span></p>
+      <p class="tiny" id="tour-note"></p></div></article>
+    <article class="beat" data-scene="moon" data-bg="#120b2c"><div>
+      <h2>La noche que dijiste «uno más»</h2>
+      <p>Tu scroll más trasnochado, con la hora exacta, y cuántas noches seguiste después de las doce.</p></div></article>
+    <article class="beat mid" data-scene="hearts" data-bg="#170d12"><div>
+      <h2>Los corazones que repartiste</h2>
+      <p>Tus likes del año, tu emoji favorito y las personas con las que más hablaste.</p></div></article>
+  </section>
+
+  <section class="kind" id="tipo">
+    <div class="kind-in">
+      <div>
+        <h2>¿Qué tipo de TikTok eres?</h2>
+        <p>Hay 16. Adivina el tuyo y después compáralo con lo que dicen tus datos.</p>
+        <form id="kind-form">
+        <fieldset><legend>¿Cuándo scrolleas?</legend><div class="pair">
+          <label><input type="radio" name="a" value="N" checked><span>De noche</span></label>
+          <label><input type="radio" name="a" value="D"><span>De día</span></label></div></fieldset>
+        <fieldset><legend>¿Cuánto rato?</legend><div class="pair">
+          <label><input type="radio" name="b" value="M" checked><span>Maratones</span></label>
+          <label><input type="radio" name="b" value="P"><span>De a poquito</span></label></div></fieldset>
+        <fieldset><legend>¿A qué ritmo?</legend><div class="pair">
+          <label><input type="radio" name="c" value="R" checked><span>Paso rápido</span></label>
+          <label><input type="radio" name="c" value="T"><span>Los veo enteros</span></label></div></fieldset>
+        <fieldset><legend>¿Reaccionas?</legend><div class="pair">
+          <label><input type="radio" name="d" value="S" checked><span>A cada rato</span></label>
+          <label><input type="radio" name="d" value="O"><span>Solo miro</span></label></div></fieldset>
+        </form>
+      </div>
+      <div class="result"><p class="letters" id="kind-code" aria-hidden="true"></p><p class="called" id="kind-name" aria-live="polite"></p></div>
     </div>
   </section>
 
   <section class="how" id="como">
-    <h2>Cómo pedir tus datos en TikTok</h2>
+    <div class="split"><h2>Cómo pedir tus datos en TikTok</h2>
+    <p>TikTok puede tardar desde unos minutos hasta algunos días en preparar el archivo. Cuando esté listo, tienes 4 días para descargarlo.</p></div>
     <ol class="steps" id="steps"></ol>
-    <p class="note">TikTok puede tardar desde unos minutos hasta algunos días en preparar el archivo. Cuando esté listo, tienes 4 días para descargarlo.</p>
   </section>
 
-  <section class="facts">
-    <h2>De dónde sale cada número</h2>
-    <dl>
-      <div><dt>Videos, likes y comentarios</dt><dd>Se cuentan uno por uno desde tu archivo. TikTok suele entregar solo los últimos meses de historial, así que el resumen parte en la primera fecha que aparece.</dd></div>
-      <div><dt>Minutos</dt><dd>Es una estimación. TikTok guarda a qué hora empezó cada video, no cuánto lo viste: usamos el tiempo hasta el siguiente, con un máximo de 3 minutos.</dd></div>
-      <div><dt>Sesiones y maratones</dt><dd>Una sesión termina cuando pasan más de 5 minutos sin un video nuevo.</dd></div>
-      <div><dt>Distancia del pulgar</dt><dd>9 centímetros por cada video. La torre Eiffel mide 330 metros.</dd></div>
-      <div><dt>Edad de scroll y tipo</dt><dd>Son un juego: combinan tu horario, tu ritmo y cuánto reaccionas.</dd></div>
-    </dl>
+  <section class="private">
+    <h2>Tu archivo no sale de tu navegador</h2>
+    <div class="sides">
+      <div class="stays"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3>Se queda contigo</h3><ul>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>El archivo que subes</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>Tus chats y con quién hablas</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>Lo que buscaste</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>El texto de tus comentarios</span></li></ul></div>
+      <div class="kept"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c0-2 3.600-3 8-3s8 1 8 3-3.600 3-8 3-8-1-8-3zM4 7v10c0 2 3.600 3 8 3s8-1 8-3V7M4 12c0 2 3.600 3 8 3s8-1 8-3"/></svg><h3>Se guarda en tu cuenta</h3><ul>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>Tu correo, y tu nombre si lo escribes</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>Tu usuario de TikTok</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span>Las cifras de tu año: videos, minutos, horas, días, likes y emoji favorito</span></li></ul>
+        <p>Puedes eliminar la cuenta y todas sus cifras cuando quieras.</p></div>
+    </div>
+  </section>
+
+  <section class="facts" id="dudas">
+    <h2>Dudas y letra chica</h2>
+    <div>
+      <details><summary>¿Por qué necesito una cuenta?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Para guardar tu resumen y que puedas volver a verlo desde cualquier dispositivo sin subir el archivo otra vez. Entras con un código que llega a tu correo.</p></details>
+      <details><summary>¿Qué archivo tengo que subir?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>El .zip que descargas de TikTok, sin abrirlo, o los .json que trae adentro. Si pediste tus datos en formato TXT no sirve: pídelos otra vez en JSON.</p></details>
+      <details><summary>¿Por qué mi resumen no parte en enero?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>TikTok suele entregar solo los últimos meses de historial. El resumen parte en la primera fecha que aparece en tu archivo.</p></details>
+      <details><summary>¿Cómo calculan los minutos?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Es una estimación. TikTok guarda a qué hora empezó cada video, no cuánto lo viste: usamos el tiempo hasta el siguiente, con un máximo de 3 minutos.</p></details>
+      <details><summary>¿Qué cuenta como maratón?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Una sesión termina cuando pasan más de 5 minutos sin un video nuevo. Tu maratón es la sesión más larga.</p></details>
+      <details><summary>¿Y los kilómetros del pulgar?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>9 centímetros por cada video. La torre Eiffel mide 330 metros.</p></details>
+      <details><summary>¿La edad de scroll y el tipo son en serio?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Son un juego: combinan tu horario, tu ritmo y cuánto reaccionas.</p></details>
+    </div>
+  </section>
+
+  <section class="end">
+    <p>Solo en esta página, tu pulgar ya recorrió</p>
+    <p class="walked" id="walked">0 cm</p>
+    <h2>Mira cuánto hizo en todo el año</h2>
+    <button class="go" id="end-upload" type="button">Subir mis datos</button>
   </section>
   <footer>Proyecto independiente de ZERO Solutions, sin afiliación con TikTok ni ByteDance.</footer>
 </main>

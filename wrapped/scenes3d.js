@@ -424,7 +424,7 @@ function towerScene() {
       climb.seconds = clamp(5.5 + climb.units / 60, 5.5, 9.5);
       climb.onProgress = options.onProgress;
     },
-    update(t, aspect, pointer, height) {
+    update(t, aspect, pointer, height, live) {
       const k = smooth((t - 0.9) / climb.seconds), y = climb.units * k;
       const settle = smooth((t - 0.9 - climb.seconds * 0.8) / 2.6);
       if (climb.onProgress) climb.onProgress(k);
@@ -441,7 +441,7 @@ function towerScene() {
       const local = ((y % H) / H) * TOWER_METERS;
       const reach = (along(OUTLINE, local) * H) / TOWER_METERS;
       ring.position.y = y;
-      ring.scale.setScalar(max(0.5, reach * 1.55) * (1 + 0.03 * sin(t * 5)));
+      ring.scale.setScalar(max(0.5, reach * 1.55) * (1 + 0.03 * sin(live * 5)));
       follow.position.y = y;
       const high = 1 - Math.exp(-(y * TOWER_METERS) / H / 3200);
       sky.material.uniforms.high.value = high;
@@ -455,7 +455,7 @@ function towerScene() {
         c.scale.set(d.w, d.w * 0.42, 1);
         c.material.opacity = 0.42 * smooth((cy - 5) / 6) * (1 - 0.75 * high) * smooth((20 - abs(cy - y)) / 6);
       }
-      sparkle.uniforms.time.value = t;
+      sparkle.uniforms.time.value = live;
       sparkle.uniforms.scale.value = height * 0.12;
     },
     end: () => climb.seconds + 4,
@@ -568,23 +568,27 @@ function create(canvas) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const env = studioEnvironment(renderer);
   const built = {}, pointer = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
-  let active = null, clock = 0, last = 0, ratio = min(devicePixelRatio || 1, 2), slow = 0, resting = '';
+  let active = null, clock = 0, live = 0, last = 0, ratio = min(devicePixelRatio || 1, 2), slow = 0, resting = '';
   addEventListener('pointermove', (e) => { aim.x = (e.clientX / innerWidth) * 2 - 1; aim.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
-  const paint = (w, h) => {
+  const paint = (w, h, shift = 0) => {
     active.camera.aspect = w / h;
+    if (shift) active.camera.setViewOffset(w, h, -shift * w, 0, w, h); else active.camera.clearViewOffset();
     active.camera.updateProjectionMatrix();
-    active.update(clock, w / h, pointer, h);
+    active.update(clock, w / h, pointer, h, live);
     renderer.render(active.scene, active.camera);
   };
   return {
     still: false,
+    shift: 0, // moves the subject sideways, as a share of the width, to leave room for text
+    seek: null, // when set, the scene follows this moment instead of the clock
     get active() { return Boolean(active); },
     show(name, options = {}) {
       if (!name) { active = null; canvas.style.opacity = 0; return; }
       active = built[name] = built[name] || BUILDERS[name]({ env, options });
       if (active.start) active.start(options);
       clock = this.still ? 60 : 0;
+      this.seek = null;
       resting = '';
       canvas.style.opacity = 1;
     },
@@ -599,10 +603,14 @@ function create(canvas) {
       if (delta > 0.028 && delta < 0.25) slow++; else slow = max(0, slow - 0.5);
       if (slow > 40 && ratio > 1) { ratio = max(1, ratio - 0.5); slow = 0; }
       if (canvas.width !== floor(w * ratio) || canvas.height !== floor(h * ratio)) { renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); }
-      if (!this.still) clock += min(0.05, delta);
+      if (!this.still) {
+        live += min(0.05, delta);
+        if (this.seek === null) clock += min(0.05, delta);
+        else clock += (this.seek * active.end() - clock) * (1 - Math.exp(-7 * min(0.05, delta)));
+      }
       pointer.x += (aim.x - pointer.x) * 0.06;
       pointer.y += (aim.y - pointer.y) * 0.06;
-      paint(w, h);
+      paint(w, h, this.shift);
     },
     // Paints the finished scene at share-card size and hands over the canvas until the next draw.
     snapshot(use) {

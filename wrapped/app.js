@@ -375,7 +375,7 @@
     const delta = Math.min(100, now - last);
     last = now;
     if (scene && (state.open ? slide.scene !== undefined : heroVisible)) scene.draw(now);
-    if (three && (state.open ? slide.three : heroVisible)) three.draw(now);
+    if (three && (state.open ? slide.three : host)) three.draw(now);
     if (state.open && !state.paused && !slide.last && !calm && !$('sheet').open && !document.hidden) {
       state.elapsed += delta;
       const p = state.elapsed / (slide.time || 8500);
@@ -438,6 +438,7 @@
     render();
   }
 
+  let leftAt = 0, opener = null;
   function open(data, year, demo, saved) {
     state.data = data;
     state.demo = demo;
@@ -449,7 +450,9 @@
     state.index = 0;
     $('dashes').innerHTML = '<i></i>'.repeat(state.slides.length);
     $('pill-text').textContent = demo ? 'Datos de ejemplo' : `Tu TikTok ${year}`;
-    $('home').hidden = true;
+    if (!$('home').hidden) leftAt = window.scrollY;
+    if (three) { three.shift = 0; three.seek = null; }
+    $('home').hidden = $('bar').hidden = true;
     $('player').hidden = false;
     document.body.classList.add('playing');
     $('stage').prepend(sceneCanvas, threeCanvas);
@@ -462,15 +465,16 @@
     if (cleanup) { cleanup(); cleanup = null; }
     $('slide').textContent = '';
     $('player').hidden = true;
-    $('home').hidden = false;
+    $('home').hidden = $('bar').hidden = false;
     document.body.classList.remove('playing');
+    window.scrollTo({ top: leftAt, behavior: 'instant' });
     $('hero').prepend(sceneCanvas);
     sceneCanvas.style.visibility = '';
-    $('fan').prepend(threeCanvas);
-    if (three && homeCards) three.show('home', { cards: homeCards });
+    host = beat = null;
+    follow();
     if (scene) scene.show(4);
     controls();
-    $('demo').focus({ preventScroll: true });
+    if (opener) opener.focus({ preventScroll: true });
   }
 
   const painted = () => new Promise((resolve) => setTimeout(resolve, 60));
@@ -479,34 +483,53 @@
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
 
-  async function load(file) {
+  async function load(files) {
     $('error').hidden = true;
-    if (file) {
+    if (files) {
+      files = [...files];
       await Account.start;
-      if (!(await Account.require('Tu archivo ya está elegido. Entra con tu correo para ver y guardar tu resumen: te enviamos un código de 6 números.'))) { $('file').value = ''; return; }
+      try {
+        if (!(await Account.require('Para subir tus archivos necesitas una cuenta. Escribe tu correo y te enviamos un código de 6 números.'))) { $('file').value = ''; return; }
+      } catch (error) {
+        return complain(error.message);
+      }
     }
     if (loud) { music.start(); music.stop(); } // unlocks audio while the click still counts as a gesture
     $('loading').hidden = false;
     await painted();
     try {
-      const data = file ? Stats.normalize(await Stats.readFile(file)) : demoData();
+      const data = files ? Stats.normalize((await Promise.all(files.map(Stats.readFile))).flat()) : demoData();
       await fonts();
-      open(data, Stats.defaultYear(data), !file);
+      open(data, Stats.defaultYear(data), !files);
     } catch (error) {
       if (!(error instanceof Stats.ExportError)) console.error(error);
-      $('error').textContent = error instanceof Stats.ExportError ? error.message : 'No pudimos leer este archivo. Prueba con el .json que viene dentro del ZIP.';
-      $('error').hidden = false;
+      complain(error instanceof Stats.ExportError ? error.message : 'No pudimos leer este archivo. Prueba con el .json que viene dentro del ZIP.');
     } finally {
       $('loading').hidden = true;
       $('file').value = '';
     }
   }
 
-  $('file').addEventListener('change', (e) => { if (e.target.files[0]) load(e.target.files[0]); });
-  $('demo').addEventListener('click', () => load(null));
+  function complain(message) {
+    $('error').textContent = message;
+    $('error').hidden = false;
+    $('drop').scrollIntoView({ block: 'center' });
+  }
+  $('file').addEventListener('change', (e) => { if (e.target.files.length) { opener = e.target; load(e.target.files); } });
+  for (const id of ['demo', 'demo-2']) $(id).addEventListener('click', (e) => { opener = e.currentTarget; load(null); });
+  const toUpload = async () => {
+    $('drop').scrollIntoView({ block: 'center' });
+    if (Account.user) { $('file').focus({ preventScroll: true }); return; }
+    $('error').hidden = true;
+    try {
+      if (await Account.require('Crea tu cuenta para subir tus datos. Si ya tienes una, entras con el mismo correo: te enviamos un código de 6 números.')) $('file').focus({ preventScroll: true });
+    } catch (error) { complain(error.message); }
+  };
+  $('drop-enter').addEventListener('click', toUpload);
+  $('end-upload').addEventListener('click', toUpload);
   for (const type of ['dragenter', 'dragover']) addEventListener(type, (e) => { e.preventDefault(); $('drop').classList.add('over'); });
   for (const type of ['dragleave', 'drop']) addEventListener(type, (e) => { e.preventDefault(); $('drop').classList.remove('over'); });
-  addEventListener('drop', (e) => { if (!state.open && e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+  addEventListener('drop', (e) => { if (!state.open && !document.querySelector('dialog[open]') && e.dataTransfer.files.length) load(e.dataTransfer.files); });
 
   $('back').addEventListener('click', exit);
   $('next').addEventListener('click', () => go(state.index + 1));
@@ -584,7 +607,6 @@
 
   const now = new Date();
   const currentYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
-  $('hero-year').textContent = currentYear;
   let demoCache = null, demoStats = null;
   const demoData = () => (demoCache = demoCache || Stats.normalize([window.demoExport(currentYear)]));
 
@@ -597,20 +619,120 @@
   ];
   $('steps').innerHTML = STEPS.map(([title, rows, text]) => `<li><div class="phone" aria-hidden="true"><h3>${title}</h3>${rows.map((r) => (r[0] === '*' ? `<p class="on">${r.slice(1)}</p>` : `<p>${r}</p>`)).join('')}</div>${text}</li>`).join('');
 
+  // The year is made of the same chrome balloons as the stories; each digit drifts at its own depth.
+  function heroYear() {
+    const text = String(currentYear), b = Fx.balloons(text, 230, BUBBLE), el = $('hero-year');
+    el.textContent = '';
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', text);
+    el.style.aspectRatio = `${b.width} / ${b.height}`;
+    b.glyphs.forEach((g, i) => {
+      g.canvas.style.cssText = `left:${(g.x / b.width) * 100}%;top:${(g.y / b.height) * 100}%;--i:${i};--r:${g.tilt}deg;--z:${[1, -0.6, 0.8, -1][i % 4]}`;
+      el.append(g.canvas);
+    });
+    if (!calm) $('hero').addEventListener('pointermove', (e) => {
+      el.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+      el.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+    }, { passive: true });
+  }
+
+  // The page's single 3D canvas lives in the hero or in the tour, whichever is on screen.
+  let host = null, beat = null;
+  const beats = [...document.querySelectorAll('.beat')];
+  function follow() {
+    if (state.open) return;
+    const middle = innerHeight / 2, tour = $('tour').getBoundingClientRect();
+    const next = tour.top < innerHeight && tour.bottom > 0 ? $('tour-stage') : $('fan').getBoundingClientRect().bottom > 0 ? $('fan') : null;
+    if (next && next !== threeCanvas.parentNode) next.prepend(threeCanvas);
+    if (next !== host) { host = next; beat = null; if (three) { three.shift = 0; if (host === $('fan')) three.show('home', { cards: homeCards }); } }
+    $('fan').classList.toggle('live', Boolean(three) && threeCanvas.parentNode === $('fan'));
+    if (host !== $('tour-stage')) return;
+    const current = beats.find((b) => b.getBoundingClientRect().bottom > middle) || beats[beats.length - 1];
+    if (current !== beat) {
+      beat = current;
+      $('tour-stage').style.background = beat.dataset.bg;
+      if (three) {
+        three.show(beat.dataset.scene, { meters: demoStats.km * 1000 });
+        three.shift = innerWidth > 900 && !beat.classList.contains('mid') ? 0.2 : 0;
+        if (!calm) threeCanvas.animate([{ opacity: 0 }, { opacity: 1 }], 450);
+      }
+    }
+    const r = beats.find((b) => b.dataset.scene === 'tower').getBoundingClientRect(), p = Math.min(1, Math.max(0, (middle - r.top) / (r.height - middle)));
+    if (three && !calm) three.seek = beat.dataset.scene === 'tower' ? p : null;
+    tourText(calm ? 1 : p);
+  }
+  function tourText(p) {
+    if (!demoStats) return;
+    // Same curve as the camera, which finishes the climb a little before the scene ends.
+    const seconds = Math.min(9.5, Math.max(5.5, 5.5 + (demoStats.km * 1000) / 330 / 6)), t = Math.min(1, Math.max(0, (p * (seconds + 4) - 0.9) / seconds));
+    const k = t * t * t * (t * (t * 6 - 15) + 10), towers = (demoStats.km * 1000) / 330;
+    $('tour-km').textContent = `${num(demoStats.km * k, 1)} km`;
+    $('tour-floor').textContent = k < 1 ? `Torre ${Math.floor(towers * k) + 1} de ${Math.ceil(towers)}` : `${num(towers)} torres Eiffel`;
+    $('tour-note').textContent = `Ejemplo de un año con ${num(demoStats.videos)} videos`;
+  }
+
+  // This page measures its own scroll: 96 CSS pixels per inch on desktop, about 160 on phones.
+  const PER_CM = (matchMedia('(pointer: coarse)').matches ? 160 : 96) / 2.54;
+  let walked = 0, lastY = scrollY, queued = false;
+  addEventListener('scroll', () => {
+    if (queued || state.open) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (state.open) return;
+      walked += Math.abs(scrollY - lastY) / PER_CM;
+      lastY = scrollY;
+      const text = walked < 100 ? `${Math.round(walked)} cm` : `${num(walked / 100, 1)} m`;
+      $('meter').textContent = $('walked').textContent = text;
+      $('bar').classList.toggle('solid-bar', scrollY > 40);
+      follow();
+    });
+  }, { passive: true });
+  addEventListener('resize', follow);
+
+  function gallery(slides) {
+    const picks = [(x) => x.scene === 2, (x) => x.bg === '#FFC4A8', (x) => x.bg === '#38BDF8', (x) => x.cls === 'dark likes', (x) => x.bg === '#7C35EA', (x) => x.balloons === 74, (x) => x.bg === LIME, (x) => x.bg === '#120C1F'];
+    const wanted = picks.map((pick) => slides.find(pick)).filter(Boolean), full = document.createElement('canvas');
+    const boxes = wanted.map(() => { const c = document.createElement('canvas'); c.width = 450; c.height = 800; $('strip').append(c); return c; });
+    const watch = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      watch.disconnect();
+      const paint = (i) => {
+        if (i === wanted.length) return;
+        drawCard(full, wanted[i], demoStats);
+        const ctx = boxes[i].getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(full, 0, 0, 450, 800);
+        boxes[i].classList.add('ready');
+        setTimeout(paint, 30, i + 1);
+      };
+      paint(0);
+    }, { rootMargin: '500px' });
+    watch.observe($('strip'));
+  }
+
+  function kind() {
+    const code = ['a', 'b', 'c', 'd'].map((n) => $('kind-form').elements[n].value).join(''), old = [...$('kind-code').children].map((c) => c.textContent);
+    $('kind-code').innerHTML = [...code].map((c, i) => `<i${old.length && old[i] !== c ? ' class="flip"' : ''}>${c}</i>`).join('');
+    $('kind-name').textContent = Stats.typeName(code);
+  }
+  $('kind-form').addEventListener('change', kind);
+  kind();
+
   // 3D arrives after the page is usable; until then, and without WebGL, the flat version stays.
   function startThree() {
     if (!window.Wrapped3D || !homeCards || three) return;
     three = window.Wrapped3D.create(threeCanvas);
     if (!three) return;
     three.still = calm;
-    if (!state.open) three.show('home', { cards: homeCards });
-    $('fan').classList.add('live');
+    if (!state.open) { host = beat = null; follow(); }
   }
   window.addEventListener('wrapped3d', startThree);
 
   window.addEventListener('account', () => {
     const { user, recaps } = Account;
-    $('enter').hidden = Boolean(user);
+    $('enter').hidden = $('drop-locked').hidden = Boolean(user);
+    $('drop-open').hidden = !user;
     $('account').hidden = !user;
     $('account-name').textContent = user ? user.name || user.email : '';
     $('saved').hidden = !recaps.length;
@@ -626,8 +748,7 @@
           await fonts();
           open(null, year, false, saved);
         } catch (error) {
-          $('error').textContent = error.message;
-          $('error').hidden = false;
+          complain(error.message);
         }
       });
       return button;
@@ -638,11 +759,14 @@
   fonts().then(() => setTimeout(() => {
     demoStats = Stats.compute(demoData(), currentYear);
     const slides = buildSlides(demoStats);
+    heroYear();
     const [left, right, front] = $('fan').querySelectorAll('.card');
     drawCard(left, slides.find((x) => x.scene === 2), demoStats);
     drawCard(right, slides.find((x) => x.cls === 'dark likes'), demoStats);
     drawCard(front, slides[slides.length - 1], demoStats);
     homeCards = [left, right, front];
     startThree();
+    tourText(0);
+    gallery(slides);
   }, 200));
 })();

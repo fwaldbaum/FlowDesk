@@ -67,8 +67,9 @@
   }
 
   // Resolves true once there is a session, or false if the person closes the dialog.
-  function require(reason) {
-    if (account.user || !account.ready) return Promise.resolve(true);
+  async function require(reason) {
+    if (!account.ready) await connect();
+    if (account.user) return true;
     $('email-lead').textContent = reason || 'Te enviamos un código de 6 números. Si no tienes cuenta, se crea sola: sin contraseñas.';
     step('step-email');
     return new Promise((resolve) => { waiting = resolve; });
@@ -117,7 +118,7 @@
       finish();
     });
   });
-  $('enter').addEventListener('click', () => require());
+  $('enter').addEventListener('click', () => require().catch(() => step('step-email')));
   $('account').addEventListener('click', () => {
     deleting = false;
     $('delete-account').textContent = 'Eliminar mi cuenta y mis cifras';
@@ -136,7 +137,11 @@
     if (done) done(Boolean(account.user)); // closing at the name step still leaves a valid session
   });
 
-  // Without the server (for example, the folder opened as plain files) the site works as before, without accounts.
-  account.start = api('session').then((session) => { account.ready = true; update(session); }).catch(() => {});
+  async function connect() {
+    const session = await api('session');
+    account.ready = true;
+    update(session);
+  }
+  account.start = connect().catch(() => {});
   root.WrappedAccount = account;
 })(window);

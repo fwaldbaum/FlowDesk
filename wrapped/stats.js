@@ -128,7 +128,17 @@
     for (const [name, rows] of chats) {
       for (const row of rows) {
         const t = parseDate(field(row, 'date'));
-        if (!Number.isNaN(t)) data.messages.push({ t, name, mine: field(row, 'from') === data.user });
+        if (!Number.isNaN(t)) data.messages.push({ t, name, row, mine: field(row, 'from') === data.user });
+      }
+    }
+    // Two downloads can overlap: the same row on the same second counts once.
+    if (documents.length > 1) {
+      for (const key of [...LISTS.map(([name]) => name), 'messages']) {
+        const seen = new Set();
+        data[key] = data[key].filter((item) => {
+          const id = `${item.t}|${JSON.stringify(item.row)}${item.name || ''}`;
+          return seen.has(id) ? false : seen.add(id);
+        });
       }
     }
     for (const key of ['watch', 'likes', 'comments', 'posts']) data[key].sort((a, b) => a.t - b.t);
@@ -174,6 +184,7 @@
   const NOUNS = { NM: 'Búho', NP: 'Murciélago', DM: 'Maratonista', DP: 'Colibrí' };
   const ADJECTIVES = { RS: 'desatado', RO: 'sigiloso', TS: 'sociable', TO: 'contemplativo' };
 
+  const typeName = (code) => `${NOUNS[code.slice(0, 2)]} ${ADJECTIVES[code.slice(2)]}`;
   function typeOf(s) {
     const interactions = (s.likes + s.comments + s.shares + s.favorites) / s.videos;
     const perSession = s.seconds / s.sessions / 60;
@@ -193,7 +204,7 @@
         : { letter: 'O', name: 'Observador', why: 'miras mucho y reaccionas poco' },
     ];
     const code = traits.map((t) => t.letter).join('');
-    return { code, traits, name: `${NOUNS[code.slice(0, 2)]} ${ADJECTIVES[code.slice(2)]}` };
+    return { code, traits, name: typeName(code) };
   }
 
   // A game, not a measurement: more night scrolling, speed and volume make you "younger".
@@ -323,5 +334,5 @@
     return s;
   }
 
-  root.WrappedStats = { pack, unpack, ExportError, readFile, normalize, years, defaultYear, compute, dayKey };
+  root.WrappedStats = { typeName, pack, unpack, ExportError, readFile, normalize, years, defaultYear, compute, dayKey };
 })(typeof window === 'undefined' ? globalThis : window);
