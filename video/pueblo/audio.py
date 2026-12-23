@@ -64,7 +64,6 @@ mus[int(66.3*R):]*=np.minimum(1.5,1+np.arange(N-int(66.3*R))/R*1.5)[:,None]
 sp=np.abs(fx).max();fx*=.5/sp
 mix=v[:,None]*(.13/rms(v[np.abs(v)>.01]))
 m2=mus*(duck[:,None]);print('voz vs musica dB',20*np.log10(rms(v[env>.02])*(.13/rms(v[np.abs(v)>.01]))/rms(m2[env>.02])))
-print('musica cada 0.5s',[round(20*np.log10(rms(m2[int(k*R/2):int((k+1)*R/2)])+1e-6)) for k in range(137)])
 mix=mix+m2*(.13/rms(v[np.abs(v)>.01]))+fx*(.55+.45*duck[:,None])*.8
 fo=np.ones(N);k=int(.12*R);fo[-k:]=np.linspace(1,0,k)**1.5;mix*=fo[:,None]
 mix=np.tanh(mix*1.15)/1.05;W.write('mix.wav',R,(np.clip(mix,-.98,.98)*32767).astype(np.int16))
