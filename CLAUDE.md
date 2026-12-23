@@ -140,7 +140,9 @@ cloud de Claude).
 ### My Scroll Wrapped (`wrapped/`)
 - Resumen del año en TikTok, en https://myscrollwraped.zerosolutions.cl (cPanel, carpeta propia y base `azero747_wrapped`;
   independiente de FlowDesk y ZERO). JS sin build + three.js en `vendor/`, `api.php` para las cuentas con código por
-  correo. La configuración vive solo en el servidor, en `~/myscrollwraped_privado/config.php`. Detalle en `wrapped/README.md`.
+  correo. La configuración vive solo en el servidor, en `~/myscrollwraped_privado/config.php`. El video tutorial sale de
+  `video/tutorial/`; las canciones buscadas (fragmentos de Deezer) viven en `myscrollwraped_privado/canciones/` solo mientras
+  se ve el resumen. Detalle en `wrapped/README.md`.
 
 ## Modelo de datos y reglas de negocio
 

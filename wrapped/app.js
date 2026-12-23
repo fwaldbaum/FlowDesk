@@ -396,38 +396,125 @@
 
   const stamp = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
   let listening = false;
-  const songName = () => music.file.name.replace(/\.[^.]+$/, '');
+  // found: the song picked from the search ({ title, artist, cover, key }); key names its copy on the server.
+  let found = null, asked = 0, pillName = '';
+  const songName = () => (found ? `${found.title}, ${found.artist}` : music.file.name.replace(/\.[^.]+$/, ''));
   function tune(message = '') {
     const own = Boolean(music.file);
-    $('tune-lead').textContent = own ? songName() : 'Ahora suena un ritmo original nuestro. También puedes usar un audio de tu dispositivo: no se sube a ninguna parte.';
-    $('tune-lead').classList.toggle('song', own);
+    $('tune-lead').innerHTML = own ? (found ? `<b>${esc(found.title)}</b><span>${esc(found.artist)}</span>` : `<b>${esc(songName())}</b><span>Desde tu dispositivo</span>`) : '<b>Ritmo original</b><span>Hecho por nosotros</span>';
+    $('tune-cover').hidden = !(found && found.cover);
+    if (found && found.cover && $('tune-cover').src !== found.cover) $('tune-cover').src = found.cover;
     $('tune-song').hidden = $('tune-reset').hidden = !own;
     $('tune-from').max = Math.max(0, Math.floor(music.duration) - 5);
     $('tune-from').value = music.from;
     $('tune-at').textContent = stamp(music.from);
     $('tune-from').setAttribute('aria-valuetext', stamp(music.from));
-    $('tune-pick').querySelector('span').textContent = own ? 'Elegir otra' : 'Elegir canción';
-    $('tune-play').innerHTML = `${icon(listening ? 'pause' : 'play')}${listening ? 'Pausar' : 'Escuchar'}`;
+    $('tune-play').innerHTML = icon(listening ? 'pause' : 'play');
+    $('tune-play').setAttribute('aria-label', listening ? 'Pausar' : 'Escuchar');
+    $('tune-about').textContent = found ? 'Fragmento de 30 segundos de Deezer. Se elimina de nuestro servidor al terminar tu Wrapped.' : own ? 'Este audio no se sube a ninguna parte.' : 'Busca una canción y suena de fondo en tus historias.';
     $('tune-error').textContent = message;
     $('tune-error').hidden = !message;
     for (const el of document.querySelectorAll('.tune-name')) el.textContent = own ? songName() : 'Elegir mi canción';
+    $('pill-text').textContent = own ? songName() : pillName;
   }
+  async function ask(route, body) {
+    let response;
+    try {
+      response = await fetch(`api/${route}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    } catch { throw new Error('No hay conexión. Revisa tu internet y prueba de nuevo.'); }
+    if (response.ok) return response;
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || 'El servidor no respondió bien. Prueba de nuevo.');
+  }
+  // Deletes the server copy. The tab keeps its own in memory, so replaying the stories still has music.
+  function dropSong(song = found) {
+    if (!song || !song.key) return;
+    const body = JSON.stringify({ key: song.key });
+    song.key = '';
+    if (!navigator.sendBeacon || !navigator.sendBeacon('api/song-end', new Blob([body], { type: 'application/json' }))) {
+      fetch('api/song-end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    }
+  }
+  addEventListener('pagehide', () => dropSong());
+
+  async function findSongs(q) {
+    const turn = ++asked, list = $('tune-list');
+    tune();
+    if (!q) return tune('Escribe el nombre de una canción o de un artista.');
+    list.hidden = false;
+    list.innerHTML = '<li class="wait">Buscando…</li>';
+    try {
+      const { songs } = await (await ask(`song-search?q=${encodeURIComponent(q)}`)).json();
+      if (turn !== asked) return;
+      if (!songs.length) list.innerHTML = '<li class="wait">No encontramos esa canción. Prueba con el nombre del artista.</li>';
+      else list.replaceChildren(...songs.map((song) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<button type="button">${/^https:\/\/[a-z0-9-]+\.dzcdn\.net\//.test(song.cover) ? `<img src="${esc(song.cover)}" width="48" height="48" alt="">` : '<i></i>'}<span><b>${esc(song.title)}</b><span>${esc(song.artist)}</span></span><em>Usar</em></button>`;
+        li.firstChild.addEventListener('click', () => pickSong(song, li));
+        return li;
+      }));
+    } catch (error) {
+      if (turn !== asked) return;
+      list.hidden = true;
+      tune(error.message);
+    }
+  }
+  async function pickSong(song, li) {
+    const turn = ++asked;
+    if (!music.file) { listen(false); music.unlock(); }
+    for (const other of $('tune-list').children) { other.classList.toggle('busy', other === li); other.querySelector('em').textContent = other === li ? 'Descargando' : 'Usar'; }
+    let next = null;
+    try {
+      const { key } = await (await ask('song', { id: song.id })).json();
+      next = { ...song, key };
+      const blob = turn === asked && await (await ask(`song?key=${key}`)).blob();
+      if (turn !== asked) return dropSong(next);
+      dropSong();
+      found = null;
+      await music.use(new File([blob], 'cancion.mp3', { type: 'audio/mpeg' }));
+      found = next;
+      loud = true;
+      $('tune-list').hidden = true;
+      listen($('tune').open);
+      tune();
+      if (!$('tune').open) controls();
+    } catch (error) {
+      dropSong(next);
+      if (turn !== asked) return;
+      li.classList.remove('busy');
+      li.querySelector('em').textContent = 'Usar';
+      listening = false;
+      tune(error.message === 'unplayable' ? 'Este navegador no pudo reproducir esa canción. Prueba con otra.' : error.message);
+    }
+  }
+  $('tune-find').addEventListener('submit', (e) => { e.preventDefault(); findSongs($('tune-q').value.trim()); });
   function listen(on) {
     listening = on;
     if (on) music.start(); else music.stop();
     $('stage').classList.toggle('loud', on && state.open);
   }
   for (const button of document.querySelectorAll('.tune-open')) button.addEventListener('click', () => {
+    openTune();
+  });
+  function openTune(q = '') {
     listening = loud && state.open;
     tune();
+    $('tune-list').hidden = true;
+    $('tune-q').value = q;
     $('tune').showModal();
-  });
+    if (q) findSongs(q);
+  }
+  $('ask').addEventListener('submit', (e) => { e.preventDefault(); openTune($('ask-q').value.trim()); });
   $('tune-file').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
     try {
+      asked++;
+      dropSong();
+      found = null;
       await music.use(file);
+      $('tune-list').hidden = true;
       loud = true;
       listen($('tune').open);
       tune();
@@ -438,7 +525,7 @@
   });
   $('tune-from').addEventListener('input', (e) => { music.from = Number(e.target.value); listen(true); tune(); });
   $('tune-play').addEventListener('click', () => { listen(!listening); tune(); });
-  $('tune-reset').addEventListener('click', () => { const on = listening; music.clear(); listen(on); tune(); $('tune-done').focus(); });
+  $('tune-reset').addEventListener('click', () => { const on = listening; asked++; dropSong(); found = null; music.clear(); listen(on); tune(); $('tune-done').focus(); });
   for (const id of ['tune-done', 'tune-close']) $(id).addEventListener('click', () => $('tune').close());
   $('tune').addEventListener('close', () => {
     if (state.open && listening) loud = true;
@@ -481,6 +568,7 @@
     stage.classList.toggle('light', Boolean(slide.light));
     stage.classList.toggle('last', Boolean(slide.last));
     $('share').textContent = slide.last ? 'Compartir mi resumen' : 'Compartir esta historia';
+    if (slide.last) dropSong();
     if (slide.enter) cleanup = slide.enter(el) || null;
     [...$('dashes').children].forEach((d, i) => d.style.setProperty('--p', i < state.index || slide.last || (calm && i === state.index) ? 1 : 0));
   }
@@ -507,7 +595,8 @@
     state.open = true;
     state.index = 0;
     $('dashes').innerHTML = '<i></i>'.repeat(state.slides.length);
-    $('pill-text').textContent = demo ? 'Datos de ejemplo' : `Tu TikTok ${year}`;
+    pillName = demo ? 'Datos de ejemplo' : `Tu TikTok ${year}`;
+    $('pill-text').textContent = music.file ? songName() : pillName;
     if (!$('home').hidden) leftAt = window.scrollY;
     if (three) { three.shift = 0; three.seek = null; }
     $('home').hidden = $('bar').hidden = true;
@@ -521,6 +610,7 @@
   }
   function exit() {
     state.open = false;
+    dropSong();
     if (cleanup) { cleanup(); cleanup = null; }
     $('slide').textContent = '';
     $('player').hidden = true;
@@ -531,7 +621,7 @@
     sceneCanvas.style.visibility = '';
     host = beat = null;
     follow();
-    if (scene) scene.show(4);
+    if (scene) scene.show(0);
     controls();
     if (opener) opener.focus({ preventScroll: true });
   }
@@ -545,6 +635,7 @@
   async function load(files) {
     $('error').hidden = true;
     if (files) {
+      showStart();
       files = [...files];
       await Account.start;
       try {
@@ -554,6 +645,7 @@
       }
     }
     if (loud) { music.start(); music.stop(); } // unlocks audio while the click still counts as a gesture
+    $('start').close();
     $('loading').hidden = false;
     await painted();
     try {
@@ -569,26 +661,56 @@
     }
   }
 
+  function showStart() {
+    if (!$('start').open) $('start').showModal();
+  }
   function complain(message) {
+    showStart();
     $('error').textContent = message;
     $('error').hidden = false;
-    $('drop').scrollIntoView({ block: 'center' });
+    $('error').scrollIntoView({ block: 'center' });
   }
-  $('file').addEventListener('change', (e) => { if (e.target.files.length) { opener = e.target; load(e.target.files); } });
-  for (const id of ['demo', 'demo-2']) $(id).addEventListener('click', (e) => { opener = e.currentTarget; load(null); });
-  const toUpload = async () => {
-    $('drop').scrollIntoView({ block: 'center' });
-    if (Account.user) { $('file').focus({ preventScroll: true }); return; }
+  $('file').addEventListener('change', (e) => { if (e.target.files.length) { opener = $('get'); load(e.target.files); } });
+  for (const id of ['demo', 'demo-2', 'demo-3']) $(id).addEventListener('click', (e) => { opener = id === 'demo-3' ? $('get') : e.currentTarget; load(null); });
+  for (const id of ['get', 'end-upload']) $(id).addEventListener('click', () => { $('error').hidden = true; showStart(); $('start').scrollTop = 0; });
+  $('start-close').addEventListener('click', () => $('start').close());
+  $('drop-locked').addEventListener('click', async () => {
     $('error').hidden = true;
     try {
-      if (await Account.require('Crea tu cuenta para subir tus datos. Si ya tienes una, entras con el mismo correo: te enviamos un código de 6 números.')) $('file').focus({ preventScroll: true });
+      if (await Account.require('Tu cuenta guarda las cifras de tu año para que vuelvas a verlas. Te enviamos un código de 6 números, sin contraseñas.')) $('file').focus({ preventScroll: true });
     } catch (error) { complain(error.message); }
-  };
-  $('drop-enter').addEventListener('click', toUpload);
-  $('end-upload').addEventListener('click', toUpload);
+  });
+
+  // ---------- Tutorial video ----------
+
+  for (const box of document.querySelectorAll('.tut')) {
+    const video = box.querySelector('video'), hint = box.querySelector('.tut-hint');
+    const apple = Boolean(video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode('picture-in-picture'));
+    const floats = apple || Boolean(document.pictureInPictureEnabled && video.requestPictureInPicture);
+    hint.textContent = floats ? 'Toca el video para dejarlo flotando y abre TikTok.' : 'Toca el video para pausarlo y seguir los pasos.';
+    box.querySelector('.float').hidden = !floats;
+    box.querySelector('.tut-video .sr').textContent = floats ? 'Dejar el video flotando' : 'Pausar o seguir el video';
+    box.querySelector('.tut-video').addEventListener('click', async () => {
+      if (!floats) { if (video.paused) video.play(); else video.pause(); return; }
+      try {
+        if (video.paused) await video.play();
+        if (apple) video.webkitSetPresentationMode(video.webkitPresentationMode === 'inline' ? 'picture-in-picture' : 'inline');
+        else if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+        else await video.requestPictureInPicture();
+      } catch { hint.textContent = 'Este navegador no deja flotar el video. Míralo aquí y abre TikTok.'; }
+    });
+    for (const chip of box.querySelectorAll('[data-at]')) chip.addEventListener('click', () => { video.currentTime = Number(chip.dataset.at); video.play().catch(() => {}); });
+    const chips = [...box.querySelectorAll('[data-at]')];
+    video.addEventListener('timeupdate', () => chips.forEach((chip, i) => chip.classList.toggle('on', video.currentTime >= chip.dataset.at - 0.05 && !(chips[i + 1] && video.currentTime >= chips[i + 1].dataset.at - 0.05))));
+    const floating = () => document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture';
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !calm) video.play().catch(() => {});
+      else if (!e.isIntersecting && !floating()) video.pause();
+    }, { threshold: 0.3 }).observe(video);
+  }
   for (const type of ['dragenter', 'dragover']) addEventListener(type, (e) => { e.preventDefault(); $('drop').classList.add('over'); });
   for (const type of ['dragleave', 'drop']) addEventListener(type, (e) => { e.preventDefault(); $('drop').classList.remove('over'); });
-  addEventListener('drop', (e) => { if (!state.open && !document.querySelector('dialog[open]') && e.dataTransfer.files.length) load(e.dataTransfer.files); });
+  addEventListener('drop', (e) => { if (!state.open && !document.querySelector('dialog[open]:not(#start)') && e.dataTransfer.files.length) load(e.dataTransfer.files); });
 
   $('back').addEventListener('click', exit);
   $('next').addEventListener('click', () => go(state.index + 1));
@@ -670,15 +792,6 @@
   let demoCache = null, demoStats = null;
   const demoData = () => (demoCache = demoCache || Stats.normalize([window.demoExport(currentYear)]));
 
-  const STEPS = [
-    ['Perfil', ['Billetera', 'Centro de actividades', 'Tu código QR', '*Ajustes y privacidad'], 'En tu perfil, abre el menú y toca Ajustes y privacidad'],
-    ['Ajustes y privacidad', ['*Cuenta', 'Seguridad y permisos', 'Compartir perfil', 'Privacidad'], 'Toca Cuenta'],
-    ['Cuenta', ['Información de la cuenta', 'Contraseña', '*Descargar tus datos', 'Eliminar cuenta'], 'Toca Descargar tus datos'],
-    ['Solicitar datos', ['TXT', '*JSON', '*Seleccionar todo', 'Comentarios'], 'Elige el formato JSON y Seleccionar todo. Luego, Solicitar datos'],
-    ['Descargar datos', ['Solicitado hoy', '*Descargar'], 'Cuando esté listo, descárgalo y súbelo aquí'],
-  ];
-  $('steps').innerHTML = STEPS.map(([title, rows, text]) => `<li><div class="phone" aria-hidden="true"><h3>${title}</h3>${rows.map((r) => (r[0] === '*' ? `<p class="on">${r.slice(1)}</p>` : `<p>${r}</p>`)).join('')}</div>${text}</li>`).join('');
-
   // The year is made of the same chrome balloons as the stories; each digit drifts at its own depth.
   function heroYear() {
     const text = String(currentYear), b = Fx.balloons(text, 230, BUBBLE), el = $('hero-year');
@@ -699,10 +812,11 @@
   // The page's single 3D canvas lives in the hero or in the tour, whichever is on screen.
   let host = null, beat = null;
   const beats = [...document.querySelectorAll('.beat')];
+  const near = (r) => r.top < innerHeight && r.bottom > 0;
   function follow() {
     if (state.open) return;
     const middle = innerHeight / 2, tour = $('tour').getBoundingClientRect();
-    const next = tour.top < innerHeight && tour.bottom > 0 ? $('tour-stage') : $('fan').getBoundingClientRect().bottom > 0 ? $('fan') : null;
+    const next = tour.top < innerHeight && tour.bottom > 0 ? $('tour-stage') : near($('fan').getBoundingClientRect()) ? $('fan') : null;
     if (next && next !== threeCanvas.parentNode) next.prepend(threeCanvas);
     if (next !== host) { host = next; beat = null; if (three) { three.shift = 0; if (host === $('fan')) three.show('home', { cards: homeCards }); } }
     $('fan').classList.toggle('live', Boolean(three) && threeCanvas.parentNode === $('fan'));
@@ -792,6 +906,7 @@
   window.addEventListener('account', () => {
     const { user, recaps } = Account;
     $('enter').hidden = $('drop-locked').hidden = Boolean(user);
+    $('drop-note').textContent = user ? 'El .zip o los .json, tal como los descargaste. También puedes arrastrarlos aquí.' : 'Primero entras con tu correo y un código, sin contraseña.';
     $('drop-open').hidden = !user;
     $('account').hidden = !user;
     $('account-name').textContent = user ? user.name || user.email : '';

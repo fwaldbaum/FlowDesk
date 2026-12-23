@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Resumen anual de TikTok estilo wrapped. La persona sube el archivo JSON o ZIP de sus datos de TikTok y ve historias animadas a pantalla completa con videos vistos, minutos de scroll, maratón récord, hora peak, likes y su tipo de usuario. Tiene escenas 3D, como una torre Eiffel que sube con los kilómetros del pulgar, y cuentas con código por correo. Recap, year in review.">
 <meta name="description" content="Sube tus datos de TikTok y mira tu año en historias animadas en 3D. Tu archivo se lee en tu navegador.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0912">
+<meta name="theme-color" content="#101012">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -30,7 +30,7 @@
 <body>
 <header class="bar" id="bar">
   <a class="brand" href="#hero"><span class="logo"><img src="img/logo-small.webp" width="560" height="89" alt="My Scroll Wrapped"></span></a>
-  <nav aria-label="Secciones"><a href="#tour">Qué verás</a><a href="#tipo">Tu tipo</a><a href="#como">Pedir mis datos</a><a href="#dudas">Dudas</a></nav>
+  <nav aria-label="Secciones"><a href="#tuyo">Qué tiene</a><a href="#tour">Qué verás</a><a href="#como">Tutorial</a><a href="#dudas">Dudas</a></nav>
   <p class="meter" title="Lo que has scrolleado en esta página"><span class="sr">Has scrolleado</span> <b id="meter">0 cm</b></p>
   <button class="ghost" id="enter" type="button" hidden>Entrar</button>
   <button class="ghost" id="account" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="account-name"></span></button>
@@ -39,31 +39,27 @@
   <section class="hero" id="hero">
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="hero-in">
-      <div class="pitch">
-        <h1><span class="verb">Scrolleaste</span> <span class="year" id="hero-year"></span> <span class="after">Ahora míralo completo.</span></h1>
-        <p class="lead">Tus datos de TikTok, convertidos en historias animadas: cuántos videos viste, hasta qué hora te quedaste y cuántas torres Eiffel subió tu pulgar.</p>
-        <div class="drop" id="drop">
-          <div class="gate" id="drop-locked">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <div><strong>Crea tu cuenta para subir tus datos</strong><span>Con tu correo y un código de 6 números. Sin contraseña.</span></div>
-            <button class="go" id="drop-enter" type="button">Crear cuenta o entrar</button>
-          </div>
-          <label class="gate open" id="drop-open" for="file" hidden>
-            <input type="file" id="file" multiple accept=".json,.zip,application/json,application/zip">
-            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-            <div><strong id="drop-title">Arrastra aquí o sube tus archivos</strong><span>El .zip o los .json, tal como los descargaste de TikTok</span></div>
-            <span class="go" aria-hidden="true">Elegir archivos</span>
-          </label>
-        </div>
-        <p class="error" id="error" role="alert" hidden></p>
-        <div class="row saved" id="saved" hidden></div>
-        <div class="row">
-          <button class="ghost" id="demo" type="button">Ver un ejemplo</button>
-          <a class="ghost" href="#como">Pedir mis datos</a>
-          <button class="ghost tune-open" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="tune-name">Elegir mi canción</span></button>
-        </div>
-      </div>
-      <figure class="fan" id="fan"><canvas id="three" aria-hidden="true"></canvas><canvas class="card left"></canvas><canvas class="card right"></canvas><canvas class="card front"></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
+      <h1><span class="verb">Scrolleaste</span> <span class="year" id="hero-year"></span> <span class="after">Ahora míralo completo</span></h1>
+      <button class="go" id="get" type="button">Crear mi Wrapped</button>
+      <div class="row saved" id="saved" hidden></div>
+      <button class="play" id="demo" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Ver un ejemplo</button>
+      <p class="fine">Gratis. Tu archivo no sale de tu dispositivo.</p>
+    </div>
+  </section>
+
+  <section class="yours" id="tuyo">
+    <figure class="fan" id="fan"><canvas id="three" aria-hidden="true"></canvas><canvas class="card left"></canvas><canvas class="card right"></canvas><canvas class="card front"></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
+    <div>
+      <h2>Tu año, con tu canción de fondo</h2>
+      <form class="ask" id="ask" role="search">
+        <label for="ask-q">¿Qué canción fue tu año?</label>
+        <div class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ask-q" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Nombre de la canción o artista"><button type="submit">Buscar</button></div>
+      </form>
+      <ul class="perks">
+        <li><strong>Escenas 3D que se mueven contigo</strong><span>Tu scroll sube por la torre Eiffel piso por piso.</span></li>
+        <li><strong>Uno de 16 tipos</strong><span>Según tu horario, tu ritmo y cuánto reaccionas.</span></li>
+        <li><strong>Vuelve sin subir nada otra vez</strong><span>Tu cuenta guarda las cifras, nunca el archivo.</span></li>
+      </ul>
     </div>
   </section>
 
@@ -71,7 +67,7 @@
     <div class="split">
       <h2>Cada historia sale lista para publicar</h2>
       <div><p>Toca Compartir en la que quieras y se guarda como imagen vertical, a la medida de tus historias.</p>
-      <button class="ghost" id="demo-2" type="button">Ver las historias de ejemplo</button></div>
+      <button class="play" id="demo-2" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Ver las historias de ejemplo</button></div>
     </div>
     <div class="strip" id="strip" tabindex="0" role="region" aria-label="Imágenes de ejemplo"></div>
   </section>
@@ -119,9 +115,21 @@
   </section>
 
   <section class="how" id="como">
-    <div class="split"><h2>Cómo pedir tus datos en TikTok</h2>
-    <p>TikTok puede tardar desde unos minutos hasta algunos días en preparar el archivo. Cuando esté listo, tienes 4 días para descargarlo.</p></div>
-    <ol class="steps" id="steps"></ol>
+    <div class="split"><h2>Pide tus datos en TikTok</h2>
+    <p>TikTok puede tardar desde unas horas hasta algunos días en preparar el archivo. Cuando esté listo, tienes 4 días para descargarlo.</p></div>
+    <div class="how-in">
+      <div class="tut">
+        <button type="button" class="tut-video"><video src="media/tutorial.mp4" poster="media/tutorial.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video sin sonido con los pasos para pedir tus datos en TikTok"></video><span class="float" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="6" height="5" rx="1" fill="currentColor"/></svg></span><span class="sr">Dejar el video flotando</span></button>
+        <p class="tut-hint"></p>
+      </div>
+      <ol class="steps">
+        <li>En tu perfil, abre el menú de las tres líneas y entra a <b>Ajustes y privacidad</b>.</li>
+        <li>Toca <b>Cuenta</b> y después <b>Descargar tus datos</b>.</li>
+        <li class="key">En <b>Formato de archivo</b> cambia TXT por <b>JSON</b>. Con TXT no se puede leer.</li>
+        <li>Toca <b>Seleccionar todo</b> y luego <b>Solicitar datos</b>.</li>
+        <li>Cuando esté listo, vuelve a la pestaña <b>Descargar datos</b>, descárgalo y súbelo aquí sin abrirlo.</li>
+      </ol>
+    </div>
   </section>
 
   <section class="private">
@@ -143,7 +151,7 @@
       <details><summary>¿Por qué mi resumen no parte en enero?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>TikTok suele entregar solo los últimos meses de historial. El resumen parte en la primera fecha que aparece en tu archivo.</p></details>
       <details><summary>¿Cómo calculan los minutos?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Es una estimación. TikTok guarda a qué hora empezó cada video, no cuánto lo viste: usamos el tiempo hasta el siguiente, con un máximo de 3 minutos.</p></details>
       <details><summary>¿Qué cuenta como maratón?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Una sesión termina cuando pasan más de 5 minutos sin un video nuevo. Tu maratón es la sesión más larga.</p></details>
-      <details><summary>¿Puedo poner mi canción?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Sí. Elige un audio que tengas en tu celular o computador y el segundo en que empieza. Suena solo en tu navegador, no se sube, y al recargar la página la eliges otra vez. Las imágenes que compartes no llevan música.</p></details>
+      <details><summary>¿Puedo poner mi canción?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Sí. Búscala por nombre y suena el fragmento oficial de 30 segundos que entrega Deezer. Nuestro servidor guarda ese fragmento solo mientras ves tu resumen y lo elimina al terminar, o a las 2 horas si algo se corta. Si la quieres completa, usa un audio que ya tengas en tu dispositivo: ese no se sube. Las imágenes que compartes no llevan música.</p></details>
       <details><summary>¿Y los kilómetros del pulgar?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>9 centímetros por cada video. La torre Eiffel mide 330 metros.</p></details>
       <details><summary>¿La edad de scroll y el tipo son en serio?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Son un juego: combinan tu horario, tu ritmo y cuánto reaccionas.</p></details>
     </div>
@@ -153,7 +161,7 @@
     <p>Solo en esta página, tu pulgar ya recorrió</p>
     <p class="walked" id="walked">0 cm</p>
     <h2>Mira cuánto hizo en todo el año</h2>
-    <button class="go" id="end-upload" type="button">Subir mis datos</button>
+    <button class="go" id="end-upload" type="button">Crear mi Wrapped</button>
   </section>
   <footer><span class="logo big" id="logo-end"><img src="img/logo.webp" width="1600" height="255" alt="My Scroll Wrapped" loading="lazy"></span>Proyecto independiente de ZERO Solutions, sin afiliación con TikTok ni ByteDance.</footer>
 </main>
@@ -177,6 +185,27 @@
     <div class="dashes" id="dashes" aria-hidden="true"></div>
   </div>
 </div>
+
+<dialog id="start" aria-labelledby="start-title">
+  <button type="button" class="chev" id="start-close" aria-label="Volver"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <div class="start-in">
+    <h2 id="start-title">Sube tus datos de TikTok para ver tu Wrapped</h2>
+    <p class="calm">El archivo se lee en tu navegador y no se envía a ningún lado. En tu cuenta quedan solo las cifras.</p>
+    <div class="tut">
+        <button type="button" class="tut-video"><video src="media/tutorial.mp4" poster="media/tutorial.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video sin sonido con los pasos para pedir tus datos en TikTok"></video><span class="float" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="6" height="5" rx="1" fill="currentColor"/></svg></span><span class="sr">Dejar el video flotando</span></button>
+      <div class="chips" role="group" aria-label="Ir a un paso del video"><button type="button" data-at="0">Abre los ajustes</button><button type="button" data-at="10.65">Pide tus datos</button><button type="button" data-at="21.85">Descarga y vuelve</button></div>
+      <p class="tut-hint"></p>
+    </div>
+    <div class="drop" id="drop">
+      <button class="go" id="drop-locked" type="button">Subir mi archivo</button>
+      <label class="go" id="drop-open" for="file" hidden><input type="file" id="file" multiple accept=".json,.zip,application/json,application/zip"><span>Subir mi archivo</span></label>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <p class="fine" id="drop-note"></p>
+    <button class="line tune-open" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="tune-name">Elegir mi canción</span></button>
+    <button class="line" id="demo-3" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Ver un ejemplo</button>
+  </div>
+</dialog>
 
 <dialog id="auth" aria-labelledby="auth-title">
   <button type="button" class="x" id="auth-close" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -217,18 +246,21 @@
 <dialog id="tune" aria-labelledby="tune-title">
   <button type="button" class="x" id="tune-close" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <h2 id="tune-title">Música de tus historias</h2>
-  <p id="tune-lead"></p>
+  <form class="find" id="tune-find" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label class="sr" for="tune-q">Canción o artista</label><input id="tune-q" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Canción o artista"><button type="submit">Buscar</button></form>
+  <p class="error" id="tune-error" role="alert" hidden></p>
+  <ul class="songs" id="tune-list" aria-label="Resultados" hidden></ul>
+  <div class="now" id="tune-now">
+    <img id="tune-cover" width="56" height="56" alt="" hidden>
+    <p id="tune-lead"></p>
+    <button type="button" id="tune-play"></button>
+  </div>
   <div id="tune-song" hidden>
     <label for="tune-from">Empieza en <output id="tune-at">0:00</output></label>
     <input type="range" id="tune-from" min="0" step="1" value="0">
   </div>
-  <p class="error" id="tune-error" role="alert" hidden></p>
-  <div class="tune-row">
-    <button type="button" class="soft" id="tune-play"></button>
-    <label class="soft" id="tune-pick" for="tune-file"><input type="file" id="tune-file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac"><span>Elegir canción</span></label>
-  </div>
+  <p class="fine" id="tune-about"></p>
   <button type="button" class="go" id="tune-done">Listo</button>
-  <div class="row links"><button type="button" id="tune-reset" hidden>Volver al ritmo original</button></div>
+  <div class="row links"><label id="tune-pick" for="tune-file"><input type="file" id="tune-file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac"><span>Usar un audio mío</span></label><button type="button" id="tune-reset" hidden>Volver al ritmo original</button></div>
 </dialog>
 
 <dialog id="sheet" aria-labelledby="sheet-title">

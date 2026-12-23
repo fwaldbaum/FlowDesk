@@ -2,6 +2,7 @@ Options -Indexes
 DirectoryIndex index.html
 AddType text/javascript .js
 AddType image/webp .webp
+AddType video/mp4 .mp4
 AddType application/manifest+json .webmanifest
 
 <IfModule mod_rewrite.c>
@@ -22,8 +23,8 @@ AddType application/manifest+json .webmanifest
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "same-origin"
   Header always set Strict-Transport-Security "max-age=31536000"
-  # connect-src 'self' keeps the page from sending anything to other sites.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+  # connect-src 'self' keeps the page from sending anything to other sites; dzcdn.net only serves album covers.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.dzcdn.net; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
   <FilesMatch "\.(html|js|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

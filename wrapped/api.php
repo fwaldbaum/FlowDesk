@@ -10,6 +10,9 @@ const CODE_MINUTES = 10;
 const CODE_ATTEMPTS = 5;
 const SESSION_DAYS = 90;
 const MAX_RECAP_BYTES = 24000;
+const SONG_SECONDS = 7200;
+const MAX_SONG_BYTES = 1500000;
+const MAX_SONGS = 200;
 
 $configFile = getenv('WRAPPED_CONFIG') ?: __DIR__ . '_privado/config.php';
 $config = is_file($configFile) ? require $configFile : null;
@@ -107,6 +110,58 @@ function session_info(?array $user): array
     return ['user' => ['email' => $user['email'], 'name' => $user['name']], 'recaps' => array_map('intval', $years)];
 }
 
+/** Song excerpts live outside the public folder, only while someone watches their recap. */
+function song_folder(): string
+{
+    global $configFile;
+    $folder = dirname($configFile) . '/canciones';
+    if (!is_dir($folder)) {
+        mkdir($folder, 0700, true);
+    }
+    return $folder;
+}
+function song_path(mixed $key): string
+{
+    if (!is_string($key) || !preg_match('/^[0-9a-f]{32}$/D', $key)) {
+        fail('Esa canción ya no está.', 404);
+    }
+    return song_folder() . "/$key.mp3";
+}
+/** Deletes the excerpts whose page never said goodbye. Returns how many are left. */
+function sweep_songs(): int
+{
+    $left = 0;
+    foreach (glob(song_folder() . '/*.mp3') ?: [] as $file) {
+        if ((int) @filemtime($file) < time() - SONG_SECONDS) {
+            @unlink($file);
+        } else {
+            $left++;
+        }
+    }
+    return $left;
+}
+/** GET from Deezer only, over HTTPS, without redirects and with a size cap. */
+function deezer(string $url, int $max): ?string
+{
+    $host = (string) parse_url($url, PHP_URL_HOST);
+    if (!str_starts_with($url, 'https://') || ($host !== 'api.deezer.com' && !str_ends_with($host, '.dzcdn.net'))) {
+        return null;
+    }
+    $body = '';
+    $curl = curl_init($url);
+    curl_setopt_array($curl, [
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_WRITEFUNCTION => function ($curl, string $chunk) use (&$body, $max): int {
+            $body .= $chunk;
+            return strlen($body) > $max ? 0 : strlen($chunk);
+        },
+    ]);
+    $ok = curl_exec($curl) && curl_getinfo($curl, CURLINFO_RESPONSE_CODE) === 200;
+    return $ok ? $body : null;
+}
+
 function send_code(string $email, string $code): bool
 {
     global $config;
@@ -151,6 +206,7 @@ function handle(string $method, string $route, array $input): never
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     switch ("$method $route") {
         case 'GET session':
+            sweep_songs();
             reply(session_info(current_user()));
 
         case 'POST code':
@@ -231,6 +287,63 @@ function handle(string $method, string $route, array $input): never
             run('INSERT INTO wr_recaps (user_id, year, stats, updated_at) VALUES (?, ?, ?, ?)', [$user['id'], $year, $json, time()]);
             db()->commit();
             reply(session_info($user));
+
+        case 'GET song-search':
+            $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);
+            if ($q === '') {
+                fail('Escribe el nombre de una canción o de un artista.');
+            }
+            if (limited("search:$ip", 60, 600)) {
+                fail('Hiciste muchas búsquedas seguidas. Espera unos minutos.', 429);
+            }
+            $found = json_decode(deezer('https://api.deezer.com/search?limit=15&q=' . rawurlencode($q), 400000) ?? '', true);
+            if (!is_array($found['data'] ?? null)) {
+                fail('El buscador de canciones no respondió. Prueba de nuevo en un momento.', 502);
+            }
+            $songs = [];
+            foreach ($found['data'] as $track) {
+                if (!empty($track['preview']) && count($songs) < 8) {
+                    $songs[] = ['id' => (int) $track['id'], 'title' => (string) $track['title'], 'artist' => (string) ($track['artist']['name'] ?? ''), 'cover' => (string) ($track['album']['cover_medium'] ?? '')];
+                }
+            }
+            reply(['songs' => $songs]);
+
+        case 'POST song':
+            if (limited("song:$ip", 40, 3600)) {
+                fail('Elegiste muchas canciones seguidas. Espera un rato.', 429);
+            }
+            if (random_int(1, 30) === 1) {
+                run('DELETE FROM wr_hits WHERE at < ?', [time() - 86400]);
+            }
+            if (sweep_songs() >= MAX_SONGS) {
+                fail('Hay mucha gente poniendo canciones ahora. Prueba en unos minutos.', 503);
+            }
+            // The preview address expires, so it is asked for again here instead of trusting one from the browser.
+            $track = json_decode(deezer('https://api.deezer.com/track/' . (int) ($input['id'] ?? 0), 200000) ?? '', true);
+            $audio = empty($track['preview']) ? null : deezer((string) $track['preview'], MAX_SONG_BYTES);
+            if (!$audio || !(str_starts_with($audio, 'ID3') || (ord($audio[0]) === 0xFF && (ord($audio[1] ?? '') & 0xE0) === 0xE0))) {
+                fail('Esa canción no se pudo descargar. Prueba con otra versión.', 502);
+            }
+            $key = bin2hex(random_bytes(16));
+            if (file_put_contents(song_path($key), $audio) !== strlen($audio)) {
+                @unlink(song_path($key));
+                throw new RuntimeException('song not written');
+            }
+            reply(['key' => $key]);
+
+        case 'GET song':
+            $file = song_path($_GET['key'] ?? null);
+            if (!is_file($file)) {
+                fail('Esa canción ya no está.', 404);
+            }
+            header('Content-Type: audio/mpeg');
+            header('Content-Length: ' . filesize($file));
+            readfile($file);
+            exit;
+
+        case 'POST song-end':
+            @unlink(song_path($input['key'] ?? null));
+            reply(['ok' => true]);
 
         case 'POST delete-account':
             $user = need_user();

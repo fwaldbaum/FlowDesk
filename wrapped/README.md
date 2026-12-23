@@ -9,7 +9,12 @@ MySQL). Sin build ni dependencias que instalar.
 - `app.js`: portada, historias (`buildSlides`), reproductor e imágenes para compartir (`drawCard`).
 - Logo: `img/` tiene el nombre cromado (`logo.webp`; `logo-small.webp` va aclarado para la barra), la «S» con flecha
   (`s.webp`, pantalla de carga) y los íconos. La luz que lo recorre es CSS (`.logo::after`) con la misma forma de máscara.
-- Portada: el único lienzo 3D se mueve entre el hero y el recorrido (`follow()` en `app.js`); en la torre, `three.seek`
+- Pantalla de subida (`#start`): tutorial en video que puede quedar flotando (picture-in-picture) mientras se usa TikTok,
+  subida del archivo y canción. El video sale de `video/tutorial/` (`node render.mjs`), con pantallas de TikTok redibujadas.
+- Canciones: `song-search` busca en Deezer; `song` descarga el fragmento oficial de 30 s a
+  `../<carpeta>_privado/canciones/` con una clave al azar y `song-end` lo elimina en la última historia, al salir o al
+  cerrar la página. Lo que quede suelto se borra a las 2 horas (`sweep_songs`, en cada visita).
+- Portada: el único lienzo 3D se mueve entre `#fan` y el recorrido (`follow()` en `app.js`); en la torre, `three.seek`
   ata la subida al scroll. El medidor suma lo que se scrollea en la página. Para subir archivos hay que tener sesión.
 - `scenes3d.js`: escenas three.js (`home`, `videos`, `tower`, `hearts`, `moon`) con un solo renderer. Sin WebGL o antes
   de cargar queda la versión plana; con movimiento reducido se muestra la escena final quieta.

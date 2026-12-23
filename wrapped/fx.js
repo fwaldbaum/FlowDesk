@@ -94,7 +94,7 @@ void main(){
     gl.vertexAttribPointer(gl.getAttribLocation(program, 'at'), 2, gl.FLOAT, false, 0, 0);
     const at = Object.fromEntries(['size', 'time', 'blend', 'modeA', 'modeB'].map((n) => [n, gl.getUniformLocation(program, n)]));
 
-    let from = 4, to = 4, changed = -1e9, clock = 12, last = 0;
+    let from = 0, to = 0, changed = -1e9, clock = 12, last = 0;
     return {
       still: false,
       show(mode) {
@@ -237,7 +237,7 @@ void main(){
     let file = null, from = 0, url = '';
     song.preload = 'auto';
     song.volume = 0.85;
-    song.addEventListener('ended', () => { song.currentTime = from; song.play().catch(() => {}); });
+    song.addEventListener('ended', () => { if (!file) return; song.currentTime = from; song.play().catch(() => {}); });
     let audio = null, master = null, noiseBuffer = null, timer = 0, step = 0, next = 0;
     const STEP = 60 / 126 / 4;
     const CHORDS = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 69]];
@@ -284,6 +284,17 @@ void main(){
           song.src = url;
           song.load();
         });
+      },
+      // Called inside a tap, before the song is ready: phones then let this element play later.
+      unlock() {
+        if (file || song.src) return;
+        const wav = new Uint8Array(844).fill(128), view = new DataView(wav.buffer);
+        [[0, 0x52494646], [8, 0x57415645], [12, 0x666d7420], [36, 0x64617461]].forEach(([at, tag]) => view.setUint32(at, tag));
+        view.setUint32(4, 836, true); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); view.setUint32(40, 800, true);
+        url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+        song.src = url;
+        song.play().catch(() => {});
       },
       clear() {
         this.stop();
