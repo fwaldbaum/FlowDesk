@@ -16,17 +16,14 @@ def pad(ms,d):
     t=T(d);x=sum(np.sin(2*np.pi*f(m)*t+k)+.4*np.sin(2*np.pi*f(m)*1.004*t) for k,m in enumerate(ms));return x*np.minimum(1,t/.5)*np.minimum(1,(d-t)/.6)*.05
 def noise(d):return rg.standard_normal(int(d*R))
 # song: 100 BPM. Phrase at 0 and 4.8 s, build-up 8.4-9.6, drop 9.6-18.0, then the TikTok jingle (left out)
-_,sg=W.read('cancion.wav');sg=sg/32768;BAR=2.4;DROP=55.2
+_,sg=W.read('cancion.wav');sg=sg/32768;BAR=2.4;DROP=60.05
 def cut(a,b,t,g=1,fi=.004,fo=.03):
     x=sg[int(a*R):int(b*R)].copy();n=int(fi*R);k=int(fo*R);x[:n]*=np.linspace(0,1,n)[:,None];x[-k:]*=np.linspace(1,0,k)[:,None]
     i=int(round(t*R));m=min(len(x),N-i);mus[i:i+m]+=x[:m]*g
-calm=(26.4,38.4)   # bedroom and quiet night: the phrase with its original pauses
-t=0;i=0
-while t<DROP-9.6-.01:
-    if calm[0]-.01<=t<calm[1]-.01:cut(0,4.8,t,.8,fo=.1);t+=4.8 if t+4.8<=calm[1]+.01 else BAR
-    else:cut([0,4.8][i%2],[0,4.8][i%2]+BAR+.02,t);t+=BAR;i+=1
-cut(0,9.6,DROP-9.6,1,fo=.01)
-cut(9.6,14.4,DROP,1,fo=.01);cut(9.6,18.03,DROP+4.8,1,fo=.05)
+# each phrase rings out in full under the next one, so the loop never drops out
+t=DROP-4.8-23*BAR;i=0
+while t<DROP-4.8-.01:cut(*[(0,4.78),(4.8,8.38)][i%2],t,fo=.4);t+=BAR;i+=1
+cut(4.8,18.03,DROP-4.8,fo=.05)   # original, untouched: last phrase, build-up and whole drop
 # effects
 def pop(p=1):
     t=T(.16);return np.sin(2*np.pi*(420*p*t+900*p*t*t*3))*np.exp(-t*26)*np.minimum(1,t*900)
@@ -60,13 +57,14 @@ put(fx,whoosh(1.6),54.6,.55)
 for i in range(18):put(fx,pop(.8+.05*(i%7)),55.55+i*.05,.16,((i%5)-2)*.3)
 put(fx,whoosh(.35),61.75,.25);put(fx,whoosh(.8),63.3,.6);put(fx,pop(1),64.85,.5);put(fx,ding(93),65.5,.25)
 _,v=W.read('voz.wav');v=v/32768;v=np.pad(v,(0,max(0,N-len(v))))[:N];v=S.sosfilt(S.butter(2,75,'high',fs=R,output='sos'),v)
-env=np.convolve(np.abs(v),np.ones(4410)/4410,'same');duck=1-.55*np.clip(S.filtfilt(*S.butter(1,3,fs=R),env)/.05,0,1)
+env=np.convolve(np.abs(v),np.ones(4410)/4410,'same');duck=1-.3*np.clip(S.filtfilt(*S.butter(1,1,fs=R),env)/.05,0,1)
 rms=lambda x:np.sqrt((x**2).mean())
-mus*=.62*rms(v[np.abs(v)>.01])/rms(mus[np.abs(mus).max(1)>.02])
+mus*=.66*rms(v[np.abs(v)>.01])/rms(mus[np.abs(mus).max(1)>.02])
 mus[int(66.3*R):]*=np.minimum(1.5,1+np.arange(N-int(66.3*R))/R*1.5)[:,None]
 sp=np.abs(fx).max();fx*=.5/sp
 mix=v[:,None]*(.13/rms(v[np.abs(v)>.01]))
 m2=mus*(duck[:,None]);print('voz vs musica dB',20*np.log10(rms(v[env>.02])*(.13/rms(v[np.abs(v)>.01]))/rms(m2[env>.02])))
+print('musica cada 0.5s',[round(20*np.log10(rms(m2[int(k*R/2):int((k+1)*R/2)])+1e-6)) for k in range(137)])
 mix=mix+m2*(.13/rms(v[np.abs(v)>.01]))+fx*(.55+.45*duck[:,None])*.8
-fo=np.ones(N);k=int(.35*R);fo[-k:]=np.linspace(1,0,k)**1.5;mix*=fo[:,None]
+fo=np.ones(N);k=int(.12*R);fo[-k:]=np.linspace(1,0,k)**1.5;mix*=fo[:,None]
 mix=np.tanh(mix*1.15)/1.05;W.write('mix.wav',R,(np.clip(mix,-.98,.98)*32767).astype(np.int16))
