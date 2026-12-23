@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const Stats = window.WrappedStats, Fx = window.WrappedFx, Art = window.WrappedArt;
+  const Stats = window.WrappedStats, Fx = window.WrappedFx, Art = window.WrappedArt, Account = window.WrappedAccount;
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,7 +109,7 @@
       card: { top: 'Tu año en TikTok,', value: String(y), unit: 'wrapped.', sub: `Del ${range}`, color: '#fff', font: WIDE },
     });
     add({
-      scene: 1, cls: 'wave', style: `--c:${CYAN}`,
+      three: 'videos', stage: '#101012', cls: 'wave', style: `--c:${CYAN}`,
       html: `<p class="k">Este año viste</p>${big(num(s.videos))}<p class="unit big" style="--d:2">videos</p><p class="sub" style="--d:4">Cerca de <b>${num(s.perDay)}</b> al día.</p>`,
       enter: (el) => count(el.querySelector('.v'), s.videos, (v) => num(Math.round(v))),
       card: { top: 'Este año viste', value: num(s.videos), unit: 'videos', sub: `Cerca de ${num(s.perDay)} al día.`, color: CYAN, font: WIDE },
@@ -127,14 +127,25 @@
       }),
       card: { top: `Mi ${y} en TikTok`, value: num(s.minutes), unit: 'minutos de scroll', sub: fullDays, color: RED, font: WIDE },
     });
-    const far = s.km >= 1, towers = (s.km * 1000) / 300;
-    const distance = far ? num(s.km, 1) : num(Math.round(s.km * 1000));
-    const compare = towers >= 2 ? `Como subir ${num(Math.round(towers))} veces la Gran Torre Costanera.` : 'Un pulgar en buen estado físico.';
+    const far = s.km >= 1, meters = s.km * 1000, towers = meters / 330;
+    const distance = far ? num(s.km, 1) : num(Math.round(meters));
+    const eiffel = (n) => (n < 1 ? `${Math.round(n * 100)}% de la torre Eiffel` : n < 1.05 ? 'Una torre Eiffel' : `${num(n, n < 10 ? 1 : 0)} torres Eiffel`);
+    const MARKS = [[828, 'Ya pasaste el Burj Khalifa, el edificio más alto del mundo'], [2430, 'Ya vas más alto que Machu Picchu y sus nubes'], [6893, 'Ya pasaste el Ojos del Salado, el volcán más alto del mundo'], [8849, 'Ya pasaste la cumbre del Everest'], [11000, 'Ya vas más alto que un avión comercial'], [39000, 'Ya pasaste el salto de Felix Baumgartner desde la estratosfera'], [100000, 'Ya estás en el espacio']];
+    const passed = (m) => (MARKS.filter(([at]) => m >= at).pop() || [0, 'Tu pulgar sube 9 centímetros con cada video'])[1];
     add({
-      scene: 3, cls: 'wave', style: '--c:#AE97FF',
-      html: `<p class="k">Tu pulgar recorrió</p>${big(distance, `<small>${far ? 'km' : 'm'}</small>`)}<p class="sub" style="--d:4">${compare}</p>`,
-      enter: (el) => count(el.querySelector('.v'), far ? s.km : s.km * 1000, (v) => num(v, far ? 1 : 0)),
-      card: { top: 'Mi pulgar recorrió', value: `${distance} ${far ? 'km' : 'm'}`, unit: '', sub: compare, color: '#AE97FF', font: WIDE },
+      three: 'tower', stage: '#150d2b', cls: 'wave tower', time: 17000,
+      html: `<p class="k">Tu pulgar subió</p>${big(distance, `<small>${far ? 'km' : 'm'}</small>`)}<p class="times" style="--d:2">${eiffel(towers)}</p><p class="sub" style="--d:3">${passed(meters)}</p>`,
+      options: (el) => ({
+        meters,
+        onProgress(k) {
+          if (calm || !el.isConnected || el.dataset.k === String(k)) return;
+          el.dataset.k = k;
+          el.querySelector('.v').textContent = far ? num(s.km * k, 1) : num(Math.round(meters * k));
+          el.querySelector('.times').textContent = k < 1 ? `Torre ${num(Math.floor(towers * k) + 1)} de ${num(Math.ceil(towers))}` : eiffel(towers);
+          el.querySelector('.sub').textContent = passed(meters * k + 0.01);
+        },
+      }),
+      card: { top: 'Mi pulgar subió', value: `${distance} ${far ? 'km' : 'm'}`, unit: eiffel(towers), sub: passed(meters), color: '#fff', ink: '#fff', font: WIDE, low: true },
     });
 
     const hours = Math.round(s.seconds / 3600);
@@ -155,9 +166,9 @@
     if (s.latest) {
       const l = s.latest, pct = Math.round(s.nightShare * 100);
       add({
-        cls: 'flat', bg: '#0A0A0C', ink: '#fff',
-        html: `${Art.sky()}<p class="sub">Tu scroll más trasnochado</p><div style="color:${LIME};--d:1">${big(clock(l.minute))}</div><p class="sub" style="--d:2">la madrugada del ${weekday(l.date)} ${dayMonth(l.date)}</p>${stick(`${plural(s.nights, 'noche', 'noches')} después de medianoche`, 4, -3)}${pct ? stick(`${pct}% de tu scroll es después de las 23:00`, 5, 2) : ''}`,
-        card: { top: 'Mi scroll más trasnochado', value: clock(l.minute), unit: `${dayMonth(l.date)}`, sub: `${plural(s.nights, 'noche', 'noches')} después de medianoche`, color: LIME, ink: '#fff', bg: '#0A0A0C', font: SERIF },
+        three: 'moon', stage: 'linear-gradient(#07060d,#1b1140)', cls: 'flat night', bg: '#0A0A0C', ink: '#fff',
+        html: `<p class="sub">Tu scroll más trasnochado</p><div style="color:${LIME};--d:1">${big(clock(l.minute))}</div><p class="sub" style="--d:2">la madrugada del ${weekday(l.date)} ${dayMonth(l.date)}</p>${stick(`${plural(s.nights, 'noche', 'noches')} después de medianoche`, 4, -3)}${pct ? stick(`${pct}% de tu scroll es después de las 23:00`, 5, 2) : ''}`,
+        card: { top: 'Mi scroll más trasnochado', value: clock(l.minute), unit: `${dayMonth(l.date)}`, sub: `${plural(s.nights, 'noche', 'noches')} después de medianoche`, color: LIME, ink: '#fff', bg: '#0F0A20', font: SERIF, low: true },
       });
     }
     const peak = Math.max(...s.hours), share = Math.round((peak / s.videos) * 100);
@@ -177,7 +188,7 @@
       const every = Math.round(s.videos / s.likes);
       const pace = every >= 2 ? `Uno cada ${num(every)} videos` : 'Casi uno por video';
       add({
-        cls: 'dark likes', bg: '#0A0A0B', ink: '#fff',
+        three: 'hearts', stage: 'radial-gradient(circle at 50% 35%,#24161c,#0a0a0b 70%)', cls: 'dark likes', bg: '#0A0A0B', ink: '#fff',
         html: `<div class="check back-art"></div><span class="scrib" style="right:9cqw;top:14cqh;--d:5">¡wow!</span><p class="k">Repartiste</p><div class="balloons" data-text="${num(s.likes)}"></div><p class="k" style="--d:2">${s.likes === 1 ? 'like' : 'likes'} este año</p><p class="k" style="--d:4;margin-top:3cqh;font-size:calc(var(--u)*6.6)">${pace}</p>${Art.CROWD}`,
         balloons: 86,
         card: { top: 'Repartí', chrome: num(s.likes), unit: 'likes este año', sub: pace, art: ['crowd', 0, 1230, 1080, 513], y: 520, scale: 1.25, color: '#fff', bg: '#0A0A0B', font: WIDE },
@@ -218,10 +229,10 @@
     const colors = [[LIME, '#15160A'], ['#FFC4A8', '#1B1210'], ['#38BDF8', '#08202D'], ['#E11D48', '#fff']];
     add({
       cls: 'flat', bg: '#120C1F', ink: '#fff', time: 11000,
-      html: `<p class="tag" style="color:${LIME}">Tu tipo de TikTok</p><p class="code" style="--d:1">${s.type.code}</p><p class="sub" style="--d:2;opacity:1"><b>${s.type.name}</b></p><div class="traits" style="--d:3">${s.type.traits.map((t, i) => `<div class="pop" style="--d:${i + 3};--b:${colors[i][0]};--f:${colors[i][1]}"><b>${t.letter}</b><span><strong>${t.name}</strong><span>${t.why}</span></span></div>`).join('')}</div>`,
+      html: `<p class="tag" style="color:${LIME}">Tu tipo de TikTok</p><p class="code" style="--d:1" aria-label="${s.type.code}">${[...s.type.code].map((c, i) => `<i style="--i:${i}">${c}</i>`).join('')}</p><p class="sub" style="--d:2;opacity:1"><b>${s.type.name}</b></p><div class="traits" style="--d:3">${s.type.traits.map((t, i) => `<div class="pop" style="--d:${i + 3};--b:${colors[i][0]};--f:${colors[i][1]}"><b>${t.letter}</b><span><strong>${t.name}</strong><span>${t.why}</span></span></div>`).join('')}</div>`,
       card: { top: 'Mi tipo de TikTok', value: s.type.code, unit: s.type.name, sub: s.type.traits.map((t) => t.name).join(', '), color: '#FDF0D5', ink: '#fff', bg: '#120C1F', font: SERIF },
     });
-    const yearList = Stats.years(state.data || { watch: [] });
+    const yearList = state.data ? Stats.years(state.data) : [];
     add({
       cls: 'sum', bg: '#0B0A10', ink: '#fff', last: true,
       html: `<div class="top"><span>${esc(at)}</span><span>${y} Wrapped</span></div><div class="me" style="--d:1"><b>${s.type.code}</b><span>${s.type.name}</span></div><div class="grid" style="--d:2">${tiles(s).map((t, i) => `<div class="pop" style="--d:${i + 2};--b:${t.bg};--f:${t.ink}">${t.label}<b style="--len:${len(t.value)}">${esc(t.value)}</b>${esc(t.note)}</div>`).join('')}</div><div class="row" style="--d:8"><button type="button" class="ghost" data-again>Ver otra vez</button><button type="button" class="ghost" data-exit>${state.demo ? 'Subir mis datos' : 'Subir otro archivo'}</button>${yearList.length > 1 ? `<label class="sr" for="year">Año</label><select id="year" class="ghost">${yearList.map((v) => `<option ${v.year === y ? 'selected' : ''}>${v.year}</option>`).join('')}</select>` : ''}</div>`,
@@ -261,6 +272,15 @@
     ctx.fillStyle = c.bg || '#101012';
     ctx.fillRect(0, 0, W, H);
     if (slide.scene !== undefined && scene) ctx.drawImage(snapshot(slide.scene), 0, 0, W, H);
+    if (slide.three && three && three.active && state.open) {
+      three.snapshot((image) => ctx.drawImage(image, 0, 0, W, H));
+      if (c.low) {
+        const shade = ctx.createLinearGradient(0, 900, 0, H);
+        shade.addColorStop(0, '#0A062000'); shade.addColorStop(0.45, '#0A0620D9'); shade.addColorStop(1, '#0A0620');
+        ctx.fillStyle = shade; ctx.fillRect(0, 900, W, H - 900);
+      }
+    }
+    const shift = c.low ? 460 : 0;
 
     if (c.summary) {
       const glow = ctx.createRadialGradient(920, 150, 0, 920, 150, 1100);
@@ -299,8 +319,8 @@
         });
         ctx.textAlign = 'center'; ctx.fillStyle = '#aaa7b1'; ctx.font = `500 44px ${TEXT}`; ctx.fillText(c.sub, W / 2, 1530);
       } else {
-        ctx.fillText(c.top, W / 2, c.scale ? 430 : c.art ? c.art[2] - 60 : 690);
-        let y = 930;
+        ctx.fillText(c.top, W / 2, (c.scale ? 430 : c.art ? c.art[2] - 60 : 690) + shift);
+        let y = 930 + shift;
         const picture = c.art && Art.PICTURES[c.art[0]];
         if (picture && picture.naturalWidth) ctx.drawImage(picture, ...c.art.slice(1));
         if (c.chrome) {
@@ -329,7 +349,8 @@
 
   // ---------- Background loop ----------
 
-  const sceneCanvas = $('scene');
+  const sceneCanvas = $('scene'), threeCanvas = $('three');
+  let three = null, homeCards = null;
   let scene = Fx.createScene(sceneCanvas);
   if (scene) scene.still = calm;
   else sceneCanvas.hidden = true;
@@ -354,6 +375,7 @@
     const delta = Math.min(100, now - last);
     last = now;
     if (scene && (state.open ? slide.scene !== undefined : heroVisible)) scene.draw(now);
+    if (three && (state.open ? slide.three : heroVisible)) three.draw(now);
     if (state.open && !state.paused && !slide.last && !calm && !$('sheet').open && !document.hidden) {
       state.elapsed += delta;
       const p = state.elapsed / (slide.time || 8500);
@@ -386,18 +408,21 @@
   }
 
   function render() {
-    const slide = state.slides[state.index], stage = $('stage');
+    const slide = state.slides[state.index], stage = $('stage'), back = state.index < state.from;
     if (cleanup) { cleanup(); cleanup = null; }
     for (const old of $('slide').children) {
       if (old.classList.contains('out')) old.remove();
-      else { old.classList.add('out'); old.inert = true; setTimeout(() => old.remove(), 340); }
+      else { old.classList.remove('in', 'back'); old.classList.add('out'); old.classList.toggle('back', back); old.inert = true; setTimeout(() => old.remove(), 340); }
     }
     const el = document.createElement('div');
-    el.className = `s ${slide.cls}`;
-    el.style.cssText = `${slide.style || ''};${slide.bg && slide.cls !== 'sum' && !slide.cls.startsWith('dark') ? `background:${slide.bg};` : ''}color:${slide.ink || 'var(--c,#fff)'}`;
+    el.className = `s ${slide.cls} in${back ? ' back' : ''}`;
+    el.style.cssText = `${slide.style || ''};${slide.three && three ? 'background:none;' : slide.bg && slide.cls !== 'sum' && !slide.cls.startsWith('dark') ? `background:${slide.bg};` : ''}color:${slide.ink || 'var(--c,#fff)'}`;
     el.innerHTML = typeof slide.html === 'function' ? slide.html() : slide.html;
     $('slide').append(el);
     for (const host of el.querySelectorAll('.balloons')) putBalloons(host, host.dataset.text, slide.balloons);
+    sceneCanvas.style.visibility = slide.scene === undefined ? 'hidden' : '';
+    stage.style.background = slide.stage || slide.bg || '#101012';
+    if (three) three.show(slide.three, slide.options ? slide.options(el) : {});
     if (slide.scene !== undefined && scene) scene.show(slide.scene);
     stage.classList.toggle('light', Boolean(slide.light));
     stage.classList.toggle('last', Boolean(slide.last));
@@ -407,24 +432,27 @@
   }
   function go(index) {
     if (index < 0 || index >= state.slides.length) return;
+    state.from = state.index;
     state.index = index;
     state.elapsed = 0;
     render();
   }
 
-  function open(data, year, demo) {
+  function open(data, year, demo, saved) {
     state.data = data;
     state.demo = demo;
-    state.stats = Stats.compute(data, year);
+    state.stats = saved || Stats.compute(data, year);
+    if (!demo && !saved && Account.user) Account.save(Stats.pack(state.stats)).catch((error) => console.warn(error.message));
     state.slides = buildSlides(state.stats);
     state.paused = false;
     state.open = true;
+    state.index = 0;
     $('dashes').innerHTML = '<i></i>'.repeat(state.slides.length);
     $('pill-text').textContent = demo ? 'Datos de ejemplo' : `Tu TikTok ${year}`;
     $('home').hidden = true;
     $('player').hidden = false;
     document.body.classList.add('playing');
-    $('stage').prepend(sceneCanvas);
+    $('stage').prepend(sceneCanvas, threeCanvas);
     controls();
     go(0);
     $('next').focus({ preventScroll: true });
@@ -437,6 +465,9 @@
     $('home').hidden = false;
     document.body.classList.remove('playing');
     $('hero').prepend(sceneCanvas);
+    sceneCanvas.style.visibility = '';
+    $('fan').prepend(threeCanvas);
+    if (three && homeCards) three.show('home', { cards: homeCards });
     if (scene) scene.show(4);
     controls();
     $('demo').focus({ preventScroll: true });
@@ -450,6 +481,10 @@
 
   async function load(file) {
     $('error').hidden = true;
+    if (file) {
+      await Account.start;
+      if (!(await Account.require('Tu archivo ya está elegido. Entra con tu correo para ver y guardar tu resumen: te enviamos un código de 6 números.'))) { $('file').value = ''; return; }
+    }
     if (loud) { music.start(); music.stop(); } // unlocks audio while the click still counts as a gesture
     $('loading').hidden = false;
     await painted();
@@ -562,13 +597,52 @@
   ];
   $('steps').innerHTML = STEPS.map(([title, rows, text]) => `<li><div class="phone" aria-hidden="true"><h3>${title}</h3>${rows.map((r) => (r[0] === '*' ? `<p class="on">${r.slice(1)}</p>` : `<p>${r}</p>`)).join('')}</div>${text}</li>`).join('');
 
+  // 3D arrives after the page is usable; until then, and without WebGL, the flat version stays.
+  function startThree() {
+    if (!window.Wrapped3D || !homeCards || three) return;
+    three = window.Wrapped3D.create(threeCanvas);
+    if (!three) return;
+    three.still = calm;
+    if (!state.open) three.show('home', { cards: homeCards });
+    $('fan').classList.add('live');
+  }
+  window.addEventListener('wrapped3d', startThree);
+
+  window.addEventListener('account', () => {
+    const { user, recaps } = Account;
+    $('enter').hidden = Boolean(user);
+    $('account').hidden = !user;
+    $('account-name').textContent = user ? user.name || user.email : '';
+    $('saved').hidden = !recaps.length;
+    $('saved').replaceChildren(...recaps.map((year) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'solid';
+      button.textContent = `Ver mi ${year}`;
+      button.addEventListener('click', async () => {
+        $('error').hidden = true;
+        try {
+          const saved = Stats.unpack(await Account.recap(year));
+          await fonts();
+          open(null, year, false, saved);
+        } catch (error) {
+          $('error').textContent = error.message;
+          $('error').hidden = false;
+        }
+      });
+      return button;
+    }));
+  });
+
   requestAnimationFrame(loop);
   fonts().then(() => setTimeout(() => {
     demoStats = Stats.compute(demoData(), currentYear);
     const slides = buildSlides(demoStats);
-    const [left, right, front] = $('fan').querySelectorAll('canvas');
+    const [left, right, front] = $('fan').querySelectorAll('.card');
     drawCard(left, slides.find((x) => x.scene === 2), demoStats);
     drawCard(right, slides.find((x) => x.cls === 'dark likes'), demoStats);
     drawCard(front, slides[slides.length - 1], demoStats);
+    homeCards = [left, right, front];
+    startThree();
   }, 200));
 })();

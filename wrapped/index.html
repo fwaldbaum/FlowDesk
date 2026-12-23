@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tu TikTok Wrapped</title>
-<meta name="claude:search" content="Resumen anual de TikTok estilo wrapped. La persona sube el archivo JSON o ZIP de sus datos de TikTok y ve historias animadas a pantalla completa con videos vistos, minutos de scroll, maratón récord, hora peak, likes y su tipo de usuario. Ondas de colores, números cromados y tarjetas para compartir. Recap, year in review.">
+<meta name="claude:search" content="Resumen anual de TikTok estilo wrapped. La persona sube el archivo JSON o ZIP de sus datos de TikTok y ve historias animadas a pantalla completa con videos vistos, minutos de scroll, maratón récord, hora peak, likes y su tipo de usuario. Tiene escenas 3D, como una torre Eiffel que sube con los kilómetros del pulgar, y cuentas con código por correo. Recap, year in review.">
 <meta name="description" content="Sube tus datos de TikTok y mira tu año en historias animadas. Todo se calcula en tu navegador.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0912">
@@ -16,6 +16,10 @@
 <main id="home">
   <section class="hero" id="hero">
     <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="bar"><strong>My Scroll Wrapped</strong>
+      <button class="ghost" id="enter" type="button" hidden>Entrar o crear cuenta</button>
+      <button class="ghost" id="account" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="account-name"></span></button>
+    </div>
     <div class="hero-in">
       <div class="pitch">
         <h1><span>Tu año en TikTok,</span> <b id="hero-year">2026</b> <span class="w">wrapped.</span></h1>
@@ -26,13 +30,14 @@
           <span id="drop-hint">El .zip o el .json, tal como lo descargaste</span>
         </label>
         <p class="error" id="error" role="alert" hidden></p>
+        <div class="row saved" id="saved" hidden></div>
         <div class="row">
           <button class="ghost" id="demo" type="button">Ver un ejemplo</button>
           <a class="ghost" href="#como">Cómo pedir mis datos</a>
         </div>
-        <p class="safe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Tu archivo no se sube a ningún servidor: se lee aquí, en tu navegador.</p>
+        <p class="safe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Tu archivo se lee aquí, en tu navegador. En tu cuenta guardamos solo las cifras: nunca el archivo, tus chats ni tus búsquedas.</span></p>
       </div>
-      <figure class="fan" id="fan"><canvas></canvas><canvas></canvas><canvas></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
+      <figure class="fan" id="fan"><canvas id="three" aria-hidden="true"></canvas><canvas class="card"></canvas><canvas class="card"></canvas><canvas class="card"></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
     </div>
   </section>
 
@@ -48,11 +53,11 @@
       <div><dt>Videos, likes y comentarios</dt><dd>Se cuentan uno por uno desde tu archivo. TikTok suele entregar solo los últimos meses de historial, así que el resumen parte en la primera fecha que aparece.</dd></div>
       <div><dt>Minutos</dt><dd>Es una estimación. TikTok guarda a qué hora empezó cada video, no cuánto lo viste: usamos el tiempo hasta el siguiente, con un máximo de 3 minutos.</dd></div>
       <div><dt>Sesiones y maratones</dt><dd>Una sesión termina cuando pasan más de 5 minutos sin un video nuevo.</dd></div>
-      <div><dt>Distancia del pulgar</dt><dd>9 centímetros por cada video.</dd></div>
+      <div><dt>Distancia del pulgar</dt><dd>9 centímetros por cada video. La torre Eiffel mide 330 metros.</dd></div>
       <div><dt>Edad de scroll y tipo</dt><dd>Son un juego: combinan tu horario, tu ritmo y cuánto reaccionas.</dd></div>
     </dl>
   </section>
-  <footer>Proyecto independiente, sin afiliación con TikTok ni ByteDance.</footer>
+  <footer>Proyecto independiente de ZERO Solutions, sin afiliación con TikTok ni ByteDance.</footer>
 </main>
 
 <div id="loading" hidden><div class="dots"><i></i><i></i></div><p>Contando tus videos…</p></div>
@@ -75,6 +80,42 @@
   </div>
 </div>
 
+<dialog id="auth" aria-labelledby="auth-title">
+  <button type="button" class="x" id="auth-close" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <form id="step-email" class="step" novalidate>
+    <h2 id="auth-title">Entra con tu correo</h2>
+    <p id="email-lead">Te enviamos un código de 6 números. Si no tienes cuenta, se crea sola: sin contraseñas.</p>
+    <label for="email">Correo</label>
+    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@gmail.com" required>
+    <p class="error" role="alert" hidden></p>
+    <button class="go" type="submit">Enviarme el código</button>
+  </form>
+  <form id="step-code" class="step" novalidate hidden>
+    <h2>Revisa tu correo</h2>
+    <p>Enviamos el código a <b id="sent-to"></b>. Si no aparece, mira en spam.</p>
+    <label for="code">Código de 6 números</label>
+    <input id="code" name="code" class="digits" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required>
+    <p class="error" role="alert" hidden></p>
+    <button class="go" type="submit">Entrar</button>
+    <div class="row links"><button type="button" id="resend"></button><button type="button" id="change-email">Usar otro correo</button></div>
+  </form>
+  <form id="step-name" class="step" novalidate hidden>
+    <h2>Cuenta lista</h2>
+    <p>¿Cómo te llamas? Lo usamos solo para saludarte.</p>
+    <label for="name">Nombre (opcional)</label>
+    <input id="name" name="name" type="text" autocomplete="given-name" maxlength="60">
+    <p class="error" role="alert" hidden></p>
+    <button class="go" type="submit">Continuar</button>
+  </form>
+  <div id="step-account" class="step" hidden>
+    <h2>Tu cuenta</h2>
+    <p id="account-email"></p>
+    <p class="error" role="alert" hidden></p>
+    <button class="go" type="button" id="logout">Cerrar sesión</button>
+    <div class="row links"><button type="button" id="delete-account">Eliminar mi cuenta y mis cifras</button></div>
+  </div>
+</dialog>
+
 <dialog id="sheet" aria-labelledby="sheet-title">
   <h2 id="sheet-title">Tu imagen está lista</h2>
   <img id="sheet-image" alt="Vista previa de la historia">
@@ -90,6 +131,8 @@
 <script src="demo.js"></script>
 <script src="fx.js"></script>
 <script src="art.js"></script>
+<script src="account.js"></script>
 <script src="app.js"></script>
+<script type="module" src="scenes3d.js"></script>
 </body>
 </html>

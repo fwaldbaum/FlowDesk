@@ -295,5 +295,33 @@
     return s;
   }
 
-  root.WrappedStats = { ExportError, readFile, normalize, years, defaultYear, compute, dayKey };
+  // What an account stores: figures only. Chat names, searches and comment texts never leave the browser.
+  const NUMBERS = ['year', 'videos', 'allVideos', 'likes', 'allLikes', 'comments', 'allComments', 'favorites', 'shares', 'spanDays', 'perDay', 'seconds', 'sessions', 'nights', 'nightShare', 'minutes', 'activeDays', 'km', 'peakHour', 'messages', 'searches', 'posts'];
+  function pack(s) {
+    const out = { v: 1, user: s.user, partial: s.partial, first: +s.first, last: +s.last, hours: s.hours, days: [...s.days], topEmoji: s.topEmoji };
+    for (const key of NUMBERS) out[key] = s[key];
+    out.record = s.record;
+    out.latest = s.latest && { minute: s.latest.minute, date: +s.latest.date };
+    out.topDay = { date: +s.topDay.date, videos: s.topDay.videos };
+    out.bestPost = s.bestPost && { date: +s.bestPost.date, likes: s.bestPost.likes };
+    return out;
+  }
+  function unpack(saved) {
+    const n = (value) => Number(value) || 0;
+    const s = { user: String(saved.user || ''), partial: Boolean(saved.partial), topEmoji: String(saved.topEmoji || '').slice(0, 8), topChats: [], topSearches: [], topComment: null };
+    for (const key of NUMBERS) s[key] = n(saved[key]);
+    s.first = new Date(n(saved.first));
+    s.last = new Date(n(saved.last));
+    s.hours = Array.from({ length: 24 }, (_, i) => n(saved.hours[i]));
+    s.days = new Map(saved.days.map(([key, count]) => [n(key), n(count)]));
+    s.record = { start: n(saved.record.start), end: n(saved.record.end), seconds: n(saved.record.seconds), videos: n(saved.record.videos), likes: n(saved.record.likes) };
+    s.latest = saved.latest ? { minute: n(saved.latest.minute), date: new Date(n(saved.latest.date)) } : null;
+    s.topDay = { date: new Date(n(saved.topDay.date)), videos: n(saved.topDay.videos) };
+    s.bestPost = saved.bestPost ? { date: new Date(n(saved.bestPost.date)), likes: n(saved.bestPost.likes) } : null;
+    s.type = typeOf(s);
+    s.age = ageOf(s);
+    return s;
+  }
+
+  root.WrappedStats = { pack, unpack, ExportError, readFile, normalize, years, defaultYear, compute, dayKey };
 })(typeof window === 'undefined' ? globalThis : window);

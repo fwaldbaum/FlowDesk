@@ -137,6 +137,11 @@ cloud de Claude).
   a zerosolutions.cl/flowdesk (`MovedToZero`); nunca bajo el proxy. La app, el login, el registro y `/f/:key` siguen
   funcionando en ambos dominios.
 
+### My Scroll Wrapped (`wrapped/`)
+- Resumen del año en TikTok, en https://myscrollwraped.zerosolutions.cl (cPanel, carpeta propia y base `azero747_wrapped`;
+  independiente de FlowDesk y ZERO). JS sin build + three.js en `vendor/`, `api.php` para las cuentas con código por
+  correo. La configuración vive solo en el servidor, en `~/myscrollwraped_privado/config.php`. Detalle en `wrapped/README.md`.
+
 ## Modelo de datos y reglas de negocio
 
 - **Multi-tenant**: `workspaces` 1—N `users` (`role` owner|member), `leads`, `webhook_events`, `events`. Cada registro
