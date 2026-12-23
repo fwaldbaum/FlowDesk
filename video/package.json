@@ -19,7 +19,9 @@
     "render:story": "remotion render FlowDeskStory out/flowdesk-historia.mp4",
     "render:rich": "remotion render FlowDeskRich out/flowdesk-millonario.mp4",
     "render:rich2": "remotion render FlowDeskRich2 out/flowdesk-millonario-2.mp4",
-    "render:tour": "remotion render FlowDeskTour out/flowdesk-tour.mp4"
+    "render:tour": "remotion render FlowDeskTour out/flowdesk-tour.mp4",
+    "render:mirax": "remotion render MiraxStrip out/mirax-master.mov --codec=prores --prores-profile=4444 --image-format=png --color-space=bt709 && scripts/mirax-ffmpeg.sh loop",
+    "render:mirax-test": "mkdir -p out && scripts/mirax-ffmpeg.sh test"
   },
   "dependencies": {
     "@remotion/cli": "4.0.534",

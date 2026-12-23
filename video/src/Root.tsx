@@ -11,6 +11,7 @@ import { STORY_DURATION, StoryAd } from './story/StoryAd';
 import { RICH_DURATION, RichAd } from './rich/RichAd';
 import { RICH2_DURATION, Rich2Ad } from './rich/Rich2Ad';
 import { TOUR_DURATION, TourVideo } from './tour/TourVideo';
+import { MIRAX_DURATION, MIRAX_FPS, MIRAX_H, MIRAX_W, MiraxStrip } from './mirax/MiraxStrip';
 
 export function RemotionRoot() {
   return (
@@ -27,6 +28,7 @@ export function RemotionRoot() {
       <Composition id="FlowDeskRich" component={RichAd} durationInFrames={RICH_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="FlowDeskRich2" component={Rich2Ad} durationInFrames={RICH2_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="FlowDeskTour" component={TourVideo} durationInFrames={TOUR_DURATION} fps={30} width={1920} height={1080} />
+      <Composition id="MiraxStrip" component={MiraxStrip} durationInFrames={MIRAX_DURATION} fps={MIRAX_FPS} width={MIRAX_W} height={MIRAX_H} />
     </>
   );
 }
