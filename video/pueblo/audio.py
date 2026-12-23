@@ -15,36 +15,18 @@ def mar(m,d=.7):
 def pad(ms,d):
     t=T(d);x=sum(np.sin(2*np.pi*f(m)*t+k)+.4*np.sin(2*np.pi*f(m)*1.004*t) for k,m in enumerate(ms));return x*np.minimum(1,t/.5)*np.minimum(1,(d-t)/.6)*.05
 def noise(d):return rg.standard_normal(int(d*R))
-B=60/112
-day=[(57,[69,72,76]),(53,[69,72,77]),(48,[67,72,76]),(55,[67,71,74])]  # Am F C G
-def groove(a,b,full=1,tr=0):
-    t=a;i=0
-    while t<b-.05:
-        root,ch=day[(i//4)%4];q=i%4
-        put(mus,pizz(root-12+(7 if q==2 else 0)+tr),t,.8)
-        if full:
-            put(mus,mar(ch[[0,1,2,1][q]]+tr),t+B/2,.42,.3);
-            if q in(1,3):[put(mus,pizz(c+tr,.25),t,.28,-.35) for c in ch]
-            put(mus,bp(noise(.05),5000,12000)*np.exp(-T(.05)*70),t+B/2,.09)
-            if q%2==0:put(mus,np.sin(2*np.pi*(50*T(.18)+30*(1-np.exp(-T(.18)*40))/40))*np.exp(-T(.18)*16),t,.5)
-            if q%2:put(mus,bp(noise(.09),1500,6000)*np.exp(-T(.09)*40),t,.12)
-        t+=B;i+=1
-groove(0,25.1);
-for i,m in enumerate([69,68,67,66]):put(mus,pizz(m-12,.6),25.3+i*.45,.7)
-for a,b,c in[(27.2,31,[45,57,60,64]),(31,34.1,[41,57,60,65]),(34.1,38.4,[40,56,59,64])]:put(mus,pad(c,b-a+.5),a,1)
-t=27.3;i=0
-while t<34:put(mus,mar([76,72,81,71][i%4],1.1),t,.2,.4*(-1)**i);t+=B*1.5;i+=1
-for i in range(8):put(mus,pizz(45+i//2,.4),34.2+i*.45,.35+.05*i)
-for i,(t,m) in enumerate([(39.42,45),(40.3,47),(41.22,48),(42.32,52)]):
-    for c in(0,7,12,15):put(mus,pizz(m+c,.8),t,.4)
-put(mus,pad([41,57,60,64],3),43.1,1.1);put(mus,pad([45,57,61,64,69,73],3.2),46.3,1.9)
-for i,m in enumerate([69,73,76,81,85,88]):put(mus,mar(m,1.4),46.42+i*.09,.5)
-groove(49.2,53.2);put(mus,pad([45,57,64,69],2.4),53.2,1.1)
-put(mus,pad([41,53,60,65,69,72],3),55.4,2);put(mus,pad([43,55,62,67,71],2.6),57.9,1.7)
-for i in range(16):put(mus,mar([65,69,72,77,76,72,69,72][i%8]+(2 if i>7 else 0),.9),55.4+i*.27,.3,.4*(-1)**i)
-groove(59.9,63.9,1)
-for i,m in enumerate([69,73,76,81]):put(mus,mar(m,2),64.75+i*.1,.55)
-put(mus,pad([45,57,61,64,69],4.2),64.4,1.6);put(mus,pizz(45,1.6),64.75,1)
+# song: 100 BPM. Phrase at 0 and 4.8 s, build-up 8.4-9.6, drop 9.6-18.0, then the TikTok jingle (left out)
+_,sg=W.read('cancion.wav');sg=sg/32768;BAR=2.4;DROP=55.2
+def cut(a,b,t,g=1,fi=.004,fo=.03):
+    x=sg[int(a*R):int(b*R)].copy();n=int(fi*R);k=int(fo*R);x[:n]*=np.linspace(0,1,n)[:,None];x[-k:]*=np.linspace(1,0,k)[:,None]
+    i=int(round(t*R));m=min(len(x),N-i);mus[i:i+m]+=x[:m]*g
+calm=(26.4,38.4)   # bedroom and quiet night: the phrase with its original pauses
+t=0;i=0
+while t<DROP-9.6-.01:
+    if calm[0]-.01<=t<calm[1]-.01:cut(0,4.8,t,.8,fo=.1);t+=4.8 if t+4.8<=calm[1]+.01 else BAR
+    else:cut([0,4.8][i%2],[0,4.8][i%2]+BAR+.02,t);t+=BAR;i+=1
+cut(0,9.6,DROP-9.6,1,fo=.01)
+cut(9.6,14.4,DROP,1,fo=.01);cut(9.6,18.03,DROP+4.8,1,fo=.05)
 # effects
 def pop(p=1):
     t=T(.16);return np.sin(2*np.pi*(420*p*t+900*p*t*t*3))*np.exp(-t*26)*np.minimum(1,t*900)
@@ -80,10 +62,11 @@ put(fx,whoosh(.35),61.75,.25);put(fx,whoosh(.8),63.3,.6);put(fx,pop(1),64.85,.5)
 _,v=W.read('voz.wav');v=v/32768;v=np.pad(v,(0,max(0,N-len(v))))[:N];v=S.sosfilt(S.butter(2,75,'high',fs=R,output='sos'),v)
 env=np.convolve(np.abs(v),np.ones(4410)/4410,'same');duck=1-.55*np.clip(S.filtfilt(*S.butter(1,3,fs=R),env)/.05,0,1)
 rms=lambda x:np.sqrt((x**2).mean())
-mus*=.30*rms(v[np.abs(v)>.01])/rms(mus)*1.6
+mus*=.62*rms(v[np.abs(v)>.01])/rms(mus[np.abs(mus).max(1)>.02])
+mus[int(66.3*R):]*=np.minimum(1.5,1+np.arange(N-int(66.3*R))/R*1.5)[:,None]
 sp=np.abs(fx).max();fx*=.5/sp
 mix=v[:,None]*(.13/rms(v[np.abs(v)>.01]))
 m2=mus*(duck[:,None]);print('voz vs musica dB',20*np.log10(rms(v[env>.02])*(.13/rms(v[np.abs(v)>.01]))/rms(m2[env>.02])))
 mix=mix+m2*(.13/rms(v[np.abs(v)>.01]))+fx*(.55+.45*duck[:,None])*.8
-fo=np.ones(N);k=int(.7*R);fo[-k:]=np.linspace(1,0,k)**1.5;mix*=fo[:,None]
+fo=np.ones(N);k=int(.35*R);fo[-k:]=np.linspace(1,0,k)**1.5;mix*=fo[:,None]
 mix=np.tanh(mix*1.15)/1.05;W.write('mix.wav',R,(np.clip(mix,-.98,.98)*32767).astype(np.int16))
