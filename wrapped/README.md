@@ -7,6 +7,8 @@ MySQL). Sin build ni dependencias que instalar.
 - `stats.js`: abre el ZIP/JSON (formatos antiguo y nuevo de TikTok) y calcula las cifras. `pack`/`unpack` definen lo
   único que se guarda en la cuenta: cifras, nunca el archivo, nombres de chats, búsquedas ni textos.
 - `app.js`: portada, historias (`buildSlides`), reproductor e imágenes para compartir (`drawCard`).
+- Logo: `img/` tiene el nombre cromado (`logo.webp`; `logo-small.webp` va aclarado para la barra), la «S» con flecha
+  (`s.webp`, pantalla de carga) y los íconos. La luz que lo recorre es CSS (`.logo::after`) con la misma forma de máscara.
 - Portada: el único lienzo 3D se mueve entre el hero y el recorrido (`follow()` en `app.js`); en la torre, `three.seek`
   ata la subida al scroll. El medidor suma lo que se scrollea en la página. Para subir archivos hay que tener sesión.
 - `scenes3d.js`: escenas three.js (`home`, `videos`, `tower`, `hearts`, `moon`) con un solo renderer. Sin WebGL o antes

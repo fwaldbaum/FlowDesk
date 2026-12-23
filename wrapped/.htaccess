@@ -1,6 +1,8 @@
 Options -Indexes
 DirectoryIndex index.html
 AddType text/javascript .js
+AddType image/webp .webp
+AddType application/manifest+json .webmanifest
 
 <IfModule mod_rewrite.c>
   RewriteEngine On

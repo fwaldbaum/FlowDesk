@@ -7,6 +7,21 @@
 <meta name="description" content="Sube tus datos de TikTok y mira tu año en historias animadas en 3D. Tu archivo se lee en tu navegador.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0912">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:site_name" content="My Scroll Wrapped">
+<meta property="og:url" content="https://myscrollwraped.zerosolutions.cl/">
+<meta property="og:title" content="My Scroll Wrapped: tu año en TikTok">
+<meta property="og:description" content="Sube tus datos de TikTok y mira tu año en historias animadas en 3D.">
+<meta property="og:image" content="https://myscrollwraped.zerosolutions.cl/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de My Scroll Wrapped en globos cromados">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Caveat+Brush&family=Fraunces:opsz,wght@9,900&family=Inter:wght@500;600;700&family=Fredoka:wght@700&display=swap">
@@ -14,7 +29,7 @@
 </head>
 <body>
 <header class="bar" id="bar">
-  <a class="brand" href="#hero">My Scroll Wrapped</a>
+  <a class="brand" href="#hero"><span class="logo"><img src="img/logo-small.webp" width="560" height="89" alt="My Scroll Wrapped"></span></a>
   <nav aria-label="Secciones"><a href="#tour">Qué verás</a><a href="#tipo">Tu tipo</a><a href="#como">Pedir mis datos</a><a href="#dudas">Dudas</a></nav>
   <p class="meter" title="Lo que has scrolleado en esta página"><span class="sr">Has scrolleado</span> <b id="meter">0 cm</b></p>
   <button class="ghost" id="enter" type="button" hidden>Entrar</button>
@@ -140,10 +155,10 @@
     <h2>Mira cuánto hizo en todo el año</h2>
     <button class="go" id="end-upload" type="button">Subir mis datos</button>
   </section>
-  <footer>Proyecto independiente de ZERO Solutions, sin afiliación con TikTok ni ByteDance.</footer>
+  <footer><span class="logo big" id="logo-end"><img src="img/logo.webp" width="1600" height="255" alt="My Scroll Wrapped" loading="lazy"></span>Proyecto independiente de ZERO Solutions, sin afiliación con TikTok ni ByteDance.</footer>
 </main>
 
-<div id="loading" hidden><div class="dots"><i></i><i></i></div><p>Contando tus videos…</p></div>
+<div id="loading" hidden><span class="logo mark"><img src="img/s.webp" width="287" height="480" alt=""></span><p>Contando tus videos…</p></div>
 
 <div id="player" hidden role="region" aria-label="Tu resumen de TikTok">
   <div class="stage" id="stage">

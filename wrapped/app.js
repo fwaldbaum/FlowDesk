@@ -492,6 +492,10 @@
     render();
   }
 
+  new IntersectionObserver(([entry], seen) => {
+    if (entry.isIntersecting) { entry.target.classList.add('lit'); seen.disconnect(); }
+  }, { threshold: 0.6 }).observe($('logo-end'));
+
   let leftAt = 0, opener = null;
   function open(data, year, demo, saved) {
     state.data = data;
