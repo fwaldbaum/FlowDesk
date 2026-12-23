@@ -229,8 +229,15 @@ void main(){
 
   // ---------- Music ----------
 
-  // Original two-step loop, synthesized live so the site ships no recordings.
+  // Original two-step loop, synthesized live so the site ships no recordings. The person can swap it for a song from
+  // their device, which plays from a local object URL and never leaves the browser.
   function createMusic() {
+    // One element for every song: phones only let an element play later if a tap has already played it.
+    const song = new Audio();
+    let file = null, from = 0, url = '';
+    song.preload = 'auto';
+    song.volume = 0.85;
+    song.addEventListener('ended', () => { song.currentTime = from; song.play().catch(() => {}); });
     let audio = null, master = null, noiseBuffer = null, timer = 0, step = 0, next = 0;
     const STEP = 60 / 126 / 4;
     const CHORDS = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 69]];
@@ -264,9 +271,33 @@ void main(){
       while (next < audio.currentTime + 0.25) { play(step++, next); next += STEP; }
     };
     return {
+      get file() { return file; },
+      get duration() { return song.duration || 0; },
+      get from() { return from; },
+      set from(seconds) { from = seconds; song.currentTime = seconds; },
+      use(next) {
+        this.clear();
+        url = URL.createObjectURL(next);
+        return new Promise((resolve, reject) => {
+          song.onloadedmetadata = () => { if (Number.isFinite(song.duration)) { file = next; resolve(); } else song.onerror(); };
+          song.onerror = () => { this.clear(); reject(new Error('unplayable')); };
+          song.src = url;
+          song.load();
+        });
+      },
+      clear() {
+        this.stop();
+        song.onerror = song.onloadedmetadata = null;
+        song.removeAttribute('src');
+        if (url) URL.revokeObjectURL(url);
+        file = null; url = ''; from = 0;
+      },
+      rewind() { if (file) song.currentTime = from; },
       start() {
+        if (file) { if (song.paused) song.play().catch(() => {}); return; }
         const Context = window.AudioContext || window.webkitAudioContext;
-        if (!Context || timer) return;
+        if (!Context) return;
+        if (timer) { if (audio.state === 'suspended') audio.resume().catch(() => {}); return; }
         if (!audio) {
           audio = new Context();
           master = audio.createGain(); master.gain.value = 0.32;
@@ -281,6 +312,7 @@ void main(){
         timer = setInterval(pump, 60);
       },
       stop() {
+        song.pause();
         clearInterval(timer);
         timer = 0;
         if (audio) audio.suspend().catch(() => {});

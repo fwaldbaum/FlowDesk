@@ -44,7 +44,8 @@
         <div class="row saved" id="saved" hidden></div>
         <div class="row">
           <button class="ghost" id="demo" type="button">Ver un ejemplo</button>
-          <a class="ghost" href="#como">Aún no tengo mis datos</a>
+          <a class="ghost" href="#como">Pedir mis datos</a>
+          <button class="ghost tune-open" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="tune-name">Elegir mi canción</span></button>
         </div>
       </div>
       <figure class="fan" id="fan"><canvas id="three" aria-hidden="true"></canvas><canvas class="card left"></canvas><canvas class="card right"></canvas><canvas class="card front"></canvas><figcaption>Con datos de ejemplo</figcaption></figure>
@@ -127,6 +128,7 @@
       <details><summary>¿Por qué mi resumen no parte en enero?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>TikTok suele entregar solo los últimos meses de historial. El resumen parte en la primera fecha que aparece en tu archivo.</p></details>
       <details><summary>¿Cómo calculan los minutos?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Es una estimación. TikTok guarda a qué hora empezó cada video, no cuánto lo viste: usamos el tiempo hasta el siguiente, con un máximo de 3 minutos.</p></details>
       <details><summary>¿Qué cuenta como maratón?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Una sesión termina cuando pasan más de 5 minutos sin un video nuevo. Tu maratón es la sesión más larga.</p></details>
+      <details><summary>¿Puedo poner mi canción?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Sí. Elige un audio que tengas en tu celular o computador y el segundo en que empieza. Suena solo en tu navegador, no se sube, y al recargar la página la eliges otra vez. Las imágenes que compartes no llevan música.</p></details>
       <details><summary>¿Y los kilómetros del pulgar?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>9 centímetros por cada video. La torre Eiffel mide 330 metros.</p></details>
       <details><summary>¿La edad de scroll y el tipo son en serio?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Son un juego: combinan tu horario, tu ritmo y cuánto reaccionas.</p></details>
     </div>
@@ -149,7 +151,7 @@
     <canvas id="confetti" aria-hidden="true"></canvas>
     <header>
       <button type="button" id="back" aria-label="Salir"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      <div class="pill"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="pill-text"></span></div>
+      <button type="button" class="pill tune-open" id="pill"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="pill-text"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="sr">Cambiar la música</span></button>
       <button type="button" id="pause" aria-label="Pausar"></button>
       <button type="button" id="sound" aria-label="Silenciar"></button>
     </header>
@@ -195,6 +197,23 @@
     <button class="go" type="button" id="logout">Cerrar sesión</button>
     <div class="row links"><button type="button" id="delete-account">Eliminar mi cuenta y mis cifras</button></div>
   </div>
+</dialog>
+
+<dialog id="tune" aria-labelledby="tune-title">
+  <button type="button" class="x" id="tune-close" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <h2 id="tune-title">Música de tus historias</h2>
+  <p id="tune-lead"></p>
+  <div id="tune-song" hidden>
+    <label for="tune-from">Empieza en <output id="tune-at">0:00</output></label>
+    <input type="range" id="tune-from" min="0" step="1" value="0">
+  </div>
+  <p class="error" id="tune-error" role="alert" hidden></p>
+  <div class="tune-row">
+    <button type="button" class="soft" id="tune-play"></button>
+    <label class="soft" id="tune-pick" for="tune-file"><input type="file" id="tune-file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac"><span>Elegir canción</span></label>
+  </div>
+  <button type="button" class="go" id="tune-done">Listo</button>
+  <div class="row links"><button type="button" id="tune-reset" hidden>Volver al ritmo original</button></div>
 </dialog>
 
 <dialog id="sheet" aria-labelledby="sheet-title">

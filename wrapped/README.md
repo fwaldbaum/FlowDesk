@@ -11,7 +11,8 @@ MySQL). Sin build ni dependencias que instalar.
   ata la subida al scroll. El medidor suma lo que se scrollea en la página. Para subir archivos hay que tener sesión.
 - `scenes3d.js`: escenas three.js (`home`, `videos`, `tower`, `hearts`, `moon`) con un solo renderer. Sin WebGL o antes
   de cargar queda la versión plana; con movimiento reducido se muestra la escena final quieta.
-- `fx.js`: fondo WebGL, números cromados, confeti y música original sintetizada. `art.js`: ilustraciones SVG.
+- `fx.js`: fondo WebGL, números cromados, confeti y música original sintetizada, que se puede cambiar por
+  un audio del dispositivo (`createMusic().use(file)`; no se sube ni se guarda). `art.js`: ilustraciones SVG.
   `demo.js`: datos inventados para «Ver un ejemplo».
 - `account.js` + `api.php`: cuentas sin contraseña. Código de 6 números (10 minutos, 5 intentos, guardado con HMAC),
   límites por correo e IP, y sesión en cookie `httpOnly`. Las tablas `wr_*` se crean solas.

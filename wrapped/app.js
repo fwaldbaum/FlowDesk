@@ -376,7 +376,7 @@
     last = now;
     if (scene && (state.open ? slide.scene !== undefined : heroVisible)) scene.draw(now);
     if (three && (state.open ? slide.three : host)) three.draw(now);
-    if (state.open && !state.paused && !slide.last && !calm && !$('sheet').open && !document.hidden) {
+    if (state.open && !state.paused && !slide.last && !calm && !document.querySelector('dialog[open]') && !document.hidden) {
       state.elapsed += delta;
       const p = state.elapsed / (slide.time || 8500);
       $('dashes').children[state.index].style.setProperty('--p', Math.min(1, p));
@@ -391,6 +391,60 @@
   let loud = true;
   try { loud = localStorage.getItem('wrapped-sound') !== 'off'; } catch { /* storage can be blocked */ }
   let cleanup = null;
+
+  // ---------- Background song ----------
+
+  const stamp = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  let listening = false;
+  const songName = () => music.file.name.replace(/\.[^.]+$/, '');
+  function tune(message = '') {
+    const own = Boolean(music.file);
+    $('tune-lead').textContent = own ? songName() : 'Ahora suena un ritmo original nuestro. También puedes usar un audio de tu dispositivo: no se sube a ninguna parte.';
+    $('tune-lead').classList.toggle('song', own);
+    $('tune-song').hidden = $('tune-reset').hidden = !own;
+    $('tune-from').max = Math.max(0, Math.floor(music.duration) - 5);
+    $('tune-from').value = music.from;
+    $('tune-at').textContent = stamp(music.from);
+    $('tune-from').setAttribute('aria-valuetext', stamp(music.from));
+    $('tune-pick').querySelector('span').textContent = own ? 'Elegir otra' : 'Elegir canción';
+    $('tune-play').innerHTML = `${icon(listening ? 'pause' : 'play')}${listening ? 'Pausar' : 'Escuchar'}`;
+    $('tune-error').textContent = message;
+    $('tune-error').hidden = !message;
+    for (const el of document.querySelectorAll('.tune-name')) el.textContent = own ? songName() : 'Elegir mi canción';
+  }
+  function listen(on) {
+    listening = on;
+    if (on) music.start(); else music.stop();
+    $('stage').classList.toggle('loud', on && state.open);
+  }
+  for (const button of document.querySelectorAll('.tune-open')) button.addEventListener('click', () => {
+    listening = loud && state.open;
+    tune();
+    $('tune').showModal();
+  });
+  $('tune-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      await music.use(file);
+      loud = true;
+      listen($('tune').open);
+      tune();
+    } catch {
+      listening = false;
+      tune('Este navegador no puede reproducir ese archivo. Prueba con un MP3 o M4A que no esté protegido.');
+    }
+  });
+  $('tune-from').addEventListener('input', (e) => { music.from = Number(e.target.value); listen(true); tune(); });
+  $('tune-play').addEventListener('click', () => { listen(!listening); tune(); });
+  $('tune-reset').addEventListener('click', () => { const on = listening; music.clear(); listen(on); tune(); $('tune-done').focus(); });
+  for (const id of ['tune-done', 'tune-close']) $(id).addEventListener('click', () => $('tune').close());
+  $('tune').addEventListener('close', () => {
+    if (state.open && listening) loud = true;
+    listening = false;
+    controls();
+  });
 
   const ICONS = {
     pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 4l13 8-13 8z"/>',
@@ -456,6 +510,7 @@
     $('player').hidden = false;
     document.body.classList.add('playing');
     $('stage').prepend(sceneCanvas, threeCanvas);
+    music.rewind();
     controls();
     go(0);
     $('next').focus({ preventScroll: true });
@@ -544,6 +599,7 @@
   let press = null;
   $('stage').addEventListener('pointerdown', (e) => { press = e.target.closest('button, select, label') ? null : { x: e.clientX, y: e.clientY }; });
   $('stage').addEventListener('pointerup', (e) => {
+    if (loud && state.open && !e.target.closest('header')) music.start(); // a browser may have blocked it until this tap
     if (!press) return;
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
     press = null;
@@ -560,7 +616,7 @@
   });
   $('slide').addEventListener('change', (e) => { if (e.target.id === 'year') open(state.data, Number(e.target.value), state.demo); });
   addEventListener('keydown', (e) => {
-    if (!state.open || $('sheet').open || e.target.tagName === 'SELECT') return;
+    if (!state.open || document.querySelector('dialog[open]') || e.target.tagName === 'SELECT') return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(state.index + 1);
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(state.index - 1);
     else if (e.key === 'Escape') exit();

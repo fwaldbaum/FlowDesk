@@ -225,16 +225,16 @@ dialog h2{font-size:22px;margin:0 0 14px}dialog img{height:min(54dvh,520px);max-
 
 /* Top bar and account */
 .saved .solid{gap:8px}
-#auth{width:min(94vw,430px);padding:34px 28px 26px;text-align:left;border-radius:30px;background:#fff;color:#15121c;overflow:auto}
-#auth[open]{animation:sheet .45s cubic-bezier(.2,.9,.25,1)}
+:is(#auth,#tune){width:min(94vw,430px);padding:34px 28px 26px;text-align:left;border-radius:30px;background:#fff;color:#15121c;overflow:auto}
+#tune[open],#auth[open]{animation:sheet .45s cubic-bezier(.2,.9,.25,1)}
 @keyframes sheet{from{opacity:0;transform:perspective(900px) translateY(40px) rotateX(-14deg)}}
-#auth h2{font-size:32px;font-stretch:80%;margin:0 44px 10px 0}
-#auth p{color:#5a5566;font-size:16px;margin:0 0 20px}#auth b{color:#15121c;overflow-wrap:anywhere}
+:is(#auth,#tune) h2{font-size:32px;font-stretch:80%;margin:0 44px 10px 0}
+:is(#auth,#tune) p{color:#5a5566;font-size:16px;margin:0 0 20px}:is(#auth,#tune) b{color:#15121c;overflow-wrap:anywhere}
 #auth label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 #auth input{width:100%;height:56px;padding:0 16px;border:2px solid #15121c;border-radius:14px;background:#fff;color:#15121c;font-size:18px}
 #auth input::placeholder{color:#8a8595}#auth input:focus{outline:4px solid #25f4ee;outline-offset:0}#auth input[aria-invalid=true]{border-color:#d3103a}
 #auth .digits{height:74px;padding:0;text-align:center;font:900 40px/1 var(--wide);letter-spacing:.34em;text-indent:.34em;font-variant-numeric:tabular-nums}
-#auth .error{margin:10px 0 0;padding:0;background:none;color:#b80d32;font-weight:600;font-size:15px}
+:is(#auth,#tune) .error{margin:10px 0 0;padding:0;background:none;color:#b80d32;font-weight:600;font-size:15px}
 .go{width:100%;min-height:56px;margin-top:16px;border-radius:99px;background:#fe2c55;background:#d91743;color:#fff;font:800 17px var(--wide);transition:transform .16s cubic-bezier(.2,.8,.2,1),background .2s}
 .go:active{transform:scale(.97)}.go:disabled{opacity:.6}.busy .go{cursor:progress}
 .links{justify-content:space-between;margin-top:10px}.links button{min-height:44px;font-size:14px;font-weight:600;color:#4a4458;text-decoration:underline;text-underline-offset:3px}.links button:disabled{text-decoration:none;color:#6f697c}
@@ -263,3 +263,15 @@ dialog h2{font-size:22px;margin:0 0 14px}dialog img{height:min(54dvh,520px);max-
 @keyframes flip{from{opacity:0;transform:rotateY(-85deg) translateZ(60px)}}
 .code i{font-style:normal;display:inline-block;animation:flip .8s both cubic-bezier(.2,.9,.25,1);animation-delay:calc(var(--i)*.13s + .35s)}
 @media(max-width:480px){
+
+/* Background song */
+.stage header button.pill{display:flex;width:auto;max-width:calc(100% - 156px);height:44px;margin:0 auto;padding:0 16px;border-radius:99px;background:#17161bd9;gap:9px}
+.pill .i{width:17px;height:17px;opacity:.8}
+.tune-open .tune-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}.ghost.tune-open{gap:8px}.ghost.tune-open .i{width:19px;height:19px}
+#tune .song{font:800 19px/1.3 var(--wide);color:#15121c;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tune-song label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}#tune-song output{font-variant-numeric:tabular-nums}
+#tune-from{width:100%;height:44px;margin:2px 0 14px;accent-color:#d91743;cursor:pointer}
+.tune-row{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:10px}
+.soft{white-space:nowrap;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 14px;border-radius:99px;background:#efedf3;font-weight:700;cursor:pointer}.soft:hover{background:#e2dfe9}
+.soft input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.soft:focus-within,#tune :focus-visible{outline:3px solid #7c35ea;outline-offset:3px}
+#tune .links{justify-content:center}
