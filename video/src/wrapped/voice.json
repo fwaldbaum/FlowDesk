@@ -1,0 +1,57 @@
+[
+ {
+  "file": "voz0.wav",
+  "at": 0.12,
+  "seconds": 1.78
+ },
+ {
+  "file": "voz1.wav",
+  "at": 2.32,
+  "seconds": 1.32
+ },
+ {
+  "file": "voz2.wav",
+  "at": 4.45,
+  "seconds": 1.72
+ },
+ {
+  "file": "voz3.wav",
+  "at": 6.6,
+  "seconds": 1.1
+ },
+ {
+  "file": "voz4.wav",
+  "at": 7.76,
+  "seconds": 1.173
+ },
+ {
+  "file": "voz5.wav",
+  "at": 8.95,
+  "seconds": 2.82
+ },
+ {
+  "file": "voz6.wav",
+  "at": 13.2,
+  "seconds": 2.1
+ },
+ {
+  "file": "voz7.wav",
+  "at": 17.6,
+  "seconds": 1.67
+ },
+ {
+  "file": "voz8.wav",
+  "at": 21.95,
+  "seconds": 1.53
+ },
+ {
+  "file": "voz9.wav",
+  "at": 26.35,
+  "seconds": 1.47
+ },
+ {
+  "file": "voz10.wav",
+  "at": 27.88,
+  "seconds": 1.36
+ }
+]

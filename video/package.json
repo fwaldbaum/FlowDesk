@@ -19,7 +19,8 @@
     "render:story": "remotion render FlowDeskStory out/flowdesk-historia.mp4",
     "render:rich": "remotion render FlowDeskRich out/flowdesk-millonario.mp4",
     "render:rich2": "remotion render FlowDeskRich2 out/flowdesk-millonario-2.mp4",
-    "render:tour": "remotion render FlowDeskTour out/flowdesk-tour.mp4"
+    "render:tour": "remotion render FlowDeskTour out/flowdesk-tour.mp4",
+    "render:wrapped": "remotion render WrappedAd out/my-scroll-wrapped.mp4 --crf=17"
   },
   "dependencies": {
     "@remotion/cli": "4.0.534",

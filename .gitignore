@@ -11,6 +11,7 @@ video/public/story/
 video/public/rich/
 video/public/rich2/
 video/public/tour/
+video/public/wrapped/
 zero/public_html/app/config.php
 zero/public_html/app/storage/*
 !zero/public_html/app/storage/.htaccess
