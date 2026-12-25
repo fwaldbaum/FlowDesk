@@ -340,6 +340,21 @@
         if (c.bars) c.bars.forEach((n, i) => { const h = Math.max(6, (n / Math.max(...c.bars)) * 380); box(ctx, 92 + i * 37.5, 1600 - h, 30, h, 12, h > 379 ? ink : '#0C2C3F59'); });
       }
     }
+    const mark = $('mark');
+    if (mark.naturalWidth) {
+      // Tinted by hand: Safari has no canvas filters.
+      const flat = document.createElement('canvas'), tint = flat.getContext('2d');
+      flat.width = mark.naturalWidth; flat.height = mark.naturalHeight;
+      tint.drawImage(mark, 0, 0);
+      tint.globalCompositeOperation = 'source-in';
+      tint.fillStyle = slide.light ? '#000' : '#fff';
+      tint.fillRect(0, 0, flat.width, flat.height);
+      ctx.save();
+      ctx.globalAlpha = slide.light ? 0.7 : 0.92;
+      if (!slide.light) { ctx.shadowColor = '#000a'; ctx.shadowBlur = 10; }
+      ctx.drawImage(flat, 60, 50, 360, (360 * flat.height) / flat.width);
+      ctx.restore();
+    }
     ctx.textAlign = 'center';
     ctx.fillStyle = c.summary ? '#fff' : c.ink || (c.bg ? c.color : '#fff');
     fit(ctx, 'x', 600, TEXT, 36, 900);

@@ -213,13 +213,13 @@ footer{position:relative;padding:40px 20px 30px;text-align:center;font-size:14px
 .bouquet{position:relative;width:100%;aspect-ratio:1}.bouquet>svg{position:absolute;inset:-6%;width:112%}.bouquet .balloons{position:absolute;top:50%;left:50%;translate:-50% -50%}
 .code{display:flex;gap:1cqw;font:900 calc(var(--u)*27)/1 var(--serif);color:var(--cream)}
 .traits{display:grid;gap:1.3cqh;width:100%;margin-top:1.5cqh;text-align:left}.traits div{display:grid;grid-template-columns:calc(var(--u)*11) 1fr;align-items:center;padding:1.2cqh 4cqw;border-radius:18px;background:var(--b);color:var(--f)}.traits b{font:900 calc(var(--u)*8)/1 var(--serif)}.traits strong{display:block;font-size:calc(var(--u)*4.1);line-height:1.3}.traits span span{font-size:calc(var(--u)*3.5);line-height:1.3;display:block}
-.sum{justify-content:flex-start;align-items:stretch;text-align:left;padding:74px 5cqw 92px;gap:1.6cqh;overflow-y:auto;touch-action:pan-y;background:radial-gradient(circle at 85% 8%,#3a1b6b,#0b0a10 48%)}
+.sum{justify-content:flex-start;align-items:stretch;text-align:left;padding:92px 5cqw 92px;gap:1.6cqh;overflow-y:auto;touch-action:pan-y;background:radial-gradient(circle at 85% 8%,#3a1b6b,#0b0a10 48%)}
 .sum .top{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:calc(var(--u)*4)}.sum .top span+span{background:var(--lime);color:#111;padding:.2em .8em;border-radius:99px}
 .sum .me{display:flex;align-items:center;gap:3cqw;font:700 calc(var(--u)*5)/1.2 var(--text)}.sum .me b{font:900 calc(var(--u)*13)/1.05 var(--serif);color:var(--cream)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1cqh 2.4cqw}
 .grid div{background:var(--b);color:var(--f);border-radius:18px;padding:2cqh 4cqw;font-size:calc(var(--u)*3.5);line-height:1.35}.grid b{display:block;font:900 min(calc(var(--u)*8.6),calc(var(--u)*46/var(--len)))/1.25 var(--serif);white-space:nowrap}
 .sum .row{justify-content:center;margin-bottom:auto}
-@container (max-height:680px){.sum{gap:.9cqh}.sum .grid div{padding-block:1.1cqh}.dark.likes{gap:.6cqh;padding-top:64px}}.sum .ghost{min-height:44px;padding:0 15px;font-size:14px}.sum select{appearance:none;border:0;color:#fff}.sum option{color:#111}
+@container (max-height:680px){.sum{gap:.9cqh}.sum .grid div{padding-block:1.1cqh}.dark.likes{gap:.6cqh;padding-top:86px}}.sum .ghost{min-height:44px;padding:0 15px;font-size:14px}.sum select{appearance:none;border:0;color:#fff}.sum option{color:#111}
 dialog{border:0;border-radius:24px;background:#1a1820;color:#fff;padding:22px;width:min(92vw,380px);text-align:center;max-height:94dvh}dialog::backdrop{background:#000b}
 dialog h2{font-size:22px;margin:0 0 14px}dialog img{height:min(54dvh,520px);max-width:100%;border-radius:16px;display:block;margin:auto}dialog p{font-size:14px;color:var(--soft);margin:12px 0}dialog .row{justify-content:center}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}html{scroll-behavior:auto}.sky svg{animation:none!important}}
@@ -316,3 +316,8 @@ body:has(#start[open]){overflow:hidden}
 .bar::before{content:"";position:absolute;z-index:-1;inset:0 0 -34px;background:linear-gradient(#101012e6 40%,#10101200);pointer-events:none}.bar.solid-bar::before{display:none}
 .meter{transition:opacity .25s}.bar:not(.solid-bar) .meter{opacity:0}
 body:has(#start[open]) :is(.hero-in,.bar){visibility:hidden}
+
+/* Watermark, under the player buttons. Flat white, or black on light stories, so it reads over any scene. */
+.mark{position:absolute;z-index:3;top:66px;left:16px;width:118px;height:auto;opacity:.92;pointer-events:none;filter:brightness(0) invert(1) drop-shadow(0 1px 3px #000a)}
+.light .mark{filter:brightness(0);opacity:.7}
+@container (max-height:680px){.s:not(.sum){--u:min(1cqw,.52cqh);padding-top:88px;padding-bottom:88px}.frame{width:min(66cqw,31cqh)}.s:not(.sum) .traits div{padding-block:.6cqh}}
